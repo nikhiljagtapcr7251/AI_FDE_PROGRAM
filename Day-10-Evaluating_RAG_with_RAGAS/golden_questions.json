@@ -1,0 +1,110 @@
+[
+  {
+    "id": "Q1",
+    "question": "What steps occur between calling SpringApplication.run() and a Spring Boot app becoming ready?",
+    "reference_answer": "Spring Boot prepares properties and profiles, creates the application context, discovers components and conditional auto-configurations, creates beans, starts the embedded web server, and runs startup runners before reporting readiness.",
+    "source_pages": [5, 6]
+  },
+  {
+    "id": "Q2",
+    "question": "How does Spring Boot decide which auto-configurations to apply, and how can a developer diagnose or override one?",
+    "reference_answer": "Auto-configuration is conditional on factors such as the classpath, properties, and existing beans. A user-defined bean can take precedence, the conditions report helps explain what matched, and an unwanted auto-configuration can be excluded.",
+    "source_pages": [6, 7]
+  },
+  {
+    "id": "Q3",
+    "question": "How should configuration differ between dev, QA, and production without embedding secrets in source control?",
+    "reference_answer": "Use profiles and external configuration sources such as environment variables and command-line arguments; later sources override earlier ones. Keep the same code and deployment image across environments, changing configuration only, and keep production secrets out of Git.",
+    "source_pages": [7, 8]
+  },
+  {
+    "id": "Q4",
+    "question": "What is a safe way to share logging, security, and error-handling utilities across many Spring Boot services?",
+    "reference_answer": "Package shared technical functionality in a small internal Spring Boot starter, use semantic versioning and a changelog, and let services upgrade independently. Avoid putting domain models or business rules in the shared library because that couples service releases.",
+    "source_pages": [8, 9]
+  },
+  {
+    "id": "Q5",
+    "question": "Why prefer constructor injection, and what should be done when two Spring services depend on each other?",
+    "reference_answer": "Constructor injection makes dependencies explicit, supports final fields and simple unit tests, and reveals missing dependencies at startup. A circular dependency usually signals mixed responsibilities; refactor the design, for example by extracting a shared responsibility or communicating through an event, rather than hiding the cycle with lazy injection.",
+    "source_pages": [9, 10]
+  },
+  {
+    "id": "Q6",
+    "question": "What principles make a microservice REST API predictable and safe for clients to use?",
+    "reference_answer": "Model endpoints around resource nouns and use HTTP methods and status codes appropriately. Paginate list responses, validate input, keep response and error formats consistent, version the API, document it, and use idempotency keys for retryable operations such as payments.",
+    "source_pages": [11, 12]
+  },
+  {
+    "id": "Q7",
+    "question": "How can multiple Spring services return errors in one consistent format without exposing internals?",
+    "reference_answer": "Handle exceptions centrally with @RestControllerAdvice and return a standard ProblemDetail response with fields such as status, title, detail, error code, and trace ID. Do not expose stack traces or raw exception messages to clients.",
+    "source_pages": [12, 13]
+  },
+  {
+    "id": "Q8",
+    "question": "How should a Spring Boot API validate incoming request data?",
+    "reference_answer": "Put Bean Validation constraints such as @NotBlank, @Email, @Size, or @Positive on request objects and use @Valid in the controller so invalid requests are rejected with a 400 response. Validate on the backend even if the frontend also checks the input.",
+    "source_pages": [13, 14]
+  },
+  {
+    "id": "Q9",
+    "question": "What pagination strategy works for both ordinary lists and very large tables?",
+    "reference_answer": "Use page-based pagination, such as Spring Data Pageable, for ordinary lists. Deep offset pages become slow because the database skips earlier rows; for very large tables, keyset or cursor pagination can fetch the next records after the last-seen key.",
+    "source_pages": [14, 15]
+  },
+  {
+    "id": "Q10",
+    "question": "How can a service handle large document uploads without using excessive memory?",
+    "reference_answer": "Prefer a pre-signed object-storage URL so the client uploads directly to storage such as S3, while the service keeps file metadata and processes a completion event. If the service must proxy the file, stream it and enforce size limits rather than loading it all into memory.",
+    "source_pages": [15]
+  },
+  {
+    "id": "Q11",
+    "question": "When should microservices use synchronous REST calls versus asynchronous events?",
+    "reference_answer": "Use a synchronous REST call when the caller needs an immediate answer, such as checking availability during checkout. Use asynchronous events such as Kafka when other services can react later and the caller does not need to wait.",
+    "source_pages": [16]
+  },
+  {
+    "id": "Q12",
+    "question": "How can an order service stay available when its payment dependency is timing out?",
+    "reference_answer": "Use a short timeout to avoid tying up request threads, a circuit breaker to stop repeated calls to a failing dependency, and a fallback such as recording payment as pending and retrying later. These controls limit cascading failures.",
+    "source_pages": [17, 18]
+  },
+  {
+    "id": "Q13",
+    "question": "How does an idempotency key prevent a retry from charging a customer twice?",
+    "reference_answer": "The client sends the same unique idempotency key for every retry of one payment attempt. The payment service records processed keys and returns the saved result for a duplicate key instead of charging again.",
+    "source_pages": [18]
+  },
+  {
+    "id": "Q14",
+    "question": "How do Kafka partitions, message keys, and consumer groups affect ordering and parallelism?",
+    "reference_answer": "A producer publishes records to a topic split into partitions. Records with the same key go to the same partition, preserving their order; within a consumer group, one consumer reads each partition, so the partition count limits parallelism.",
+    "source_pages": [19, 20]
+  },
+  {
+    "id": "Q15",
+    "question": "What should you check when a Kafka consumer is lagging, and why might adding pods not help?",
+    "reference_answer": "Measure lag per partition and message-processing time, then fix slow work such as database calls or external APIs. Add consumers up to the partition count, add partitions if more parallelism is needed, or batch processing; also check for rebalance loops. Consumers beyond the partition count remain idle, and lag measured as elapsed time shows business impact.",
+    "source_pages": [20, 21]
+  },
+  {
+    "id": "Q16",
+    "question": "How do you coordinate a business transaction that spans services with separate databases?",
+    "reference_answer": "Use a saga: each service commits a local transaction and triggers the next step. If a later step fails, compensating actions undo completed work, preferably in reverse order. Compensations must be retry-safe, and the flow can use choreography or a coordinating orchestrator.",
+    "source_pages": [21, 22]
+  },
+  {
+    "id": "Q17",
+    "question": "What causes Hibernate's N+1 query problem, and what are common fixes?",
+    "reference_answer": "The application first loads a list and then issues another query for each item's related data, producing one plus N queries. Fetch related data with JOIN FETCH or @EntityGraph, or configure batch fetching.",
+    "source_pages": [23]
+  },
+  {
+    "id": "Q18",
+    "question": "What should you investigate before increasing a HikariCP database connection pool?",
+    "reference_answer": "Too few connections make requests wait, but too many can overload the database. Investigate connection hold time and transactions first; for example, move slow external API calls outside a transaction so they do not hold a database connection unnecessarily.",
+    "source_pages": [24]
+  }
+]
