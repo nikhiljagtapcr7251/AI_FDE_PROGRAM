@@ -12,6 +12,7 @@ langchain-huggingface
 langchain-ollama
 langchain-text-splitters
 langgraph
+mcp
 ollama>=0.5,<1.0
 openai
 pydantic
