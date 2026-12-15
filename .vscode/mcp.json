@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "simple-demo": {
+      "type": "stdio",
+      "command": "${workspaceFolder}\\.venv312\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\Day-15–MCP_Fundamentals_Model_Context_Protocol\\server.py"
+      ]
+    }
+  }
+}
