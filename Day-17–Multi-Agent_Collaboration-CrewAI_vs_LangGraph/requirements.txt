@@ -1,0 +1,35 @@
+
+
+# ============================================================
+# Multi-Agent Frameworks — one venv, four frameworks
+# Python 3.10 – 3.13 required (3.14 not yet supported by CrewAI/AG2)
+#
+# Install:  uv pip install -r requirements.txt
+#      or:  pip install -r requirements.txt
+# ============================================================
+
+# --- Framework 1: LangGraph (stateful graph orchestration) ---
+langgraph>=0.2.60
+langchain-openai>=0.3.0
+
+# --- Framework 2: CrewAI (role-based agent teams) ---
+crewai>=0.100.0
+
+# --- Framework 3: AutoGen / AG2 (conversation-driven agents) ---
+ag2[openai]>=0.7.0,<1.0
+
+# --- Framework 4: OpenAI Agents SDK (handoffs + guardrails) ---
+openai-agents>=0.0.7
+
+# --- Shared: LLM client, data APIs, config ---
+openai>=1.60.0
+requests>=2.32.0
+python-dotenv>=1.0.0
+
+# --- CLI: color-coded terminal output ---
+rich>=13.9.0
+
+# --- Web UI: FastAPI server with live streaming ---
+fastapi>=0.115.0
+uvicorn>=0.34.0
+markdown>=3.7

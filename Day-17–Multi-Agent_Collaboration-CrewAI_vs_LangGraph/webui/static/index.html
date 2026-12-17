@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Agent Framework Comparison — AI Stock Research Team</title>
+<style>
+  /* ---------- design tokens: dark fintech dashboard ---------- */
+  :root {
+    --bg: #0b0e14;          --panel: #131722;      --panel-2: #1a2030;
+    --border: #232b3d;      --text: #dbe2f0;       --muted: #7d8aa5;
+    --accent: #4f8cff;
+    /* one color per agent role — matches the CLI colors */
+    --c-market: #22d3ee;    --c-news: #f472b6;     --c-analyst: #fbbf24;
+    --c-writer: #34d399;    --c-orch: #4f8cff;     --c-proxy: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 32px 20px 80px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 26px; letter-spacing: -0.5px; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 6px 0 28px; }
+
+  /* ---------- framework picker ---------- */
+  .fw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .fw-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; cursor: pointer; transition: border-color .15s, transform .1s;
+  }
+  .fw-card:hover { transform: translateY(-1px); }
+  .fw-card.sel { border-color: var(--fw-color, var(--accent)); box-shadow: 0 0 0 1px var(--fw-color, var(--accent)); }
+  .fw-card h3 { font-size: 15px; color: var(--fw-color, var(--accent)); }
+  .fw-card p { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+  /* ---------- run controls ---------- */
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 8px; }
+  input#ticker {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-size: 16px; font-weight: 600; letter-spacing: 1px;
+    padding: 10px 14px; width: 130px; text-transform: uppercase; outline: none;
+  }
+  input#ticker:focus { border-color: var(--accent); }
+  button#run {
+    background: var(--accent); border: 0; border-radius: 10px; color: #fff;
+    font-size: 15px; font-weight: 700; padding: 11px 26px; cursor: pointer;
+  }
+  button#run:disabled { opacity: .45; cursor: not-allowed; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px;
+    color: var(--muted); font-size: 12px; padding: 4px 12px; cursor: pointer;
+  }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+  .status { color: var(--muted); font-size: 13px; margin-left: auto; }
+  .status .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+                 background: var(--muted); margin-right: 6px; }
+  .status.running .dot { background: var(--c-analyst); animation: pulse 1s infinite; }
+  .status.done .dot { background: var(--c-writer); }
+  .status.error .dot { background: #f87171; }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  /* ---------- live timeline ---------- */
+  .timeline { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .ev {
+    background: var(--panel); border: 1px solid var(--border);
+    border-left: 3px solid var(--ev-color, var(--muted));
+    border-radius: 10px; padding: 10px 14px; animation: fade .25s ease;
+  }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } }
+  .ev .who { font-size: 13px; font-weight: 700; color: var(--ev-color, var(--text)); }
+  .ev .what { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .ev pre {
+    white-space: pre-wrap; word-break: break-word; font: 12.5px/1.5 ui-monospace, Menlo, monospace;
+    color: var(--text); margin-top: 8px; max-height: 260px; overflow-y: auto;
+  }
+  .ev.tool { padding: 6px 14px; font-size: 12.5px; color: var(--muted); }
+  .ev.tool code { color: var(--ev-color); }
+
+  /* ---------- final report ---------- */
+  .report {
+    background: var(--panel); border: 1px solid var(--c-writer); border-radius: 14px;
+    margin-top: 24px; padding: 26px 30px; display: none;
+  }
+  .report h2:first-child { margin-top: 0; }
+  .report h2 { color: var(--c-writer); font-size: 18px; margin: 22px 0 8px; }
+  .report h1 { font-size: 22px; margin-bottom: 8px; }
+  .report p, .report li { color: var(--text); }
+  .report ul { padding-left: 22px; margin: 8px 0; }
+  .report table { border-collapse: collapse; margin: 10px 0; width: 100%; }
+  .report th, .report td { border: 1px solid var(--border); padding: 6px 10px; font-size: 13.5px; }
+  .report-label { color: var(--c-writer); font-size: 12px; font-weight: 700;
+                  letter-spacing: 1.5px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🤝 Multi-Agent Framework <span>Comparison</span></h1>
+  <p class="sub">Same use case — an <b>AI Stock Research Team</b> (Finnhub market data + Tavily news
+     → analysis → investment brief) — implemented in four frameworks. Pick one, pick a ticker,
+     and watch the agents work live. Model: <b id="modelName">…</b>.</p>
+
+  <div class="fw-grid" id="fwGrid"></div>
+
+  <div class="controls">
+    <input id="ticker" value="NVDA" maxlength="8" spellcheck="false">
+    <div class="chips" id="chips"></div>
+    <button id="run">Run ▶</button>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">idle</span></div>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+
+  <div class="report" id="report">
+    <div class="report-label">📋 Final Investment Brief</div>
+    <div id="reportBody"></div>
+  </div>
+</div>
+
+<script>
+/* Accent color per framework card, and per-agent colors matching the CLI. */
+const FW_COLORS = { langgraph: "#22d3ee", crewai: "#f97316", autogen: "#a78bfa", openai: "#34d399" };
+const AGENT_COLORS = {
+  "Market Data Agent": "var(--c-market)", "News Researcher": "var(--c-news)",
+  "Analyst": "var(--c-analyst)", "Report Writer": "var(--c-writer)",
+  "Orchestrator": "var(--c-orch)", "User Proxy": "var(--c-proxy)",
+};
+const AGENT_ICONS = {
+  "Market Data Agent": "📊", "News Researcher": "📰", "Analyst": "🔍",
+  "Report Writer": "✍️", "Orchestrator": "🎛️", "User Proxy": "👤",
+};
+const color = a => AGENT_COLORS[a] || "var(--accent)";
+const icon  = a => AGENT_ICONS[a] || "🤖";
+
+let selected = "langgraph", source = null, timer = null, t0 = 0;
+
+const $ = id => document.getElementById(id);
+
+/* ---- build the framework picker from server metadata ---- */
+fetch("/api/frameworks").then(r => r.json()).then(meta => {
+  $("modelName").textContent = meta.model;
+  for (const [key, fw] of Object.entries(meta.frameworks)) {
+    const card = document.createElement("div");
+    card.className = "fw-card" + (key === selected ? " sel" : "");
+    card.style.setProperty("--fw-color", FW_COLORS[key]);
+    card.innerHTML = `<h3>${fw.label}</h3><p>${fw.pattern}</p>`;
+    card.onclick = () => {
+      selected = key;
+      document.querySelectorAll(".fw-card").forEach(c => c.classList.remove("sel"));
+      card.classList.add("sel");
+    };
+    $("fwGrid").appendChild(card);
+  }
+});
+
+/* ---- popular ticker shortcuts ---- */
+for (const t of ["NVDA", "AAPL", "MSFT", "TSLA", "AMD", "GOOGL"]) {
+  const c = document.createElement("span");
+  c.className = "chip"; c.textContent = t;
+  c.onclick = () => $("ticker").value = t;
+  $("chips").appendChild(c);
+}
+
+/* ---- timeline rendering: one function per event type ---- */
+function addEvent(ev) {
+  const tl = $("timeline");
+  const el = document.createElement("div");
+  el.className = "ev";
+  el.style.setProperty("--ev-color", color(ev.agent));
+
+  if (ev.type === "agent_start") {
+    el.innerHTML = `<span class="who">${icon(ev.agent)} ${ev.agent}</span>` +
+                   `<span class="what">started — ${ev.task || ""}</span>`;
+  } else if (ev.type === "tool_call") {
+    el.classList.add("tool");
+    el.innerHTML = `🔧 <code>${ev.tool}</code>(${(ev.args || "").slice(0, 80)}) ` +
+                   `<span class="what">by ${ev.agent}</span>`;
+  } else if (ev.type === "agent_done") {
+    el.innerHTML = `<span class="who">${icon(ev.agent)} ${ev.agent}</span>` +
+                   `<span class="what">done</span><pre></pre>`;
+    el.querySelector("pre").textContent = ev.output || "";
+  } else if (ev.type === "message") {
+    el.innerHTML = `<span class="who">${icon(ev.agent)} ${ev.agent}</span>` +
+                   `<span class="what">says</span><pre></pre>`;
+    el.querySelector("pre").textContent = ev.text || "";
+  } else if (ev.type === "error") {
+    el.style.setProperty("--ev-color", "#f87171");
+    el.innerHTML = `<span class="who" style="--ev-color:#f87171">❌ Error</span><pre></pre>`;
+    el.querySelector("pre").textContent = ev.message || "";
+  } else {
+    return;
+  }
+  tl.appendChild(el);
+  el.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+function setStatus(cls, text) {
+  $("status").className = "status " + cls;
+  $("statusText").textContent = text;
+}
+
+/* ---- run: open the SSE stream and render events as they arrive ---- */
+$("run").onclick = () => {
+  if (source) source.close();
+  $("timeline").innerHTML = "";
+  $("report").style.display = "none";
+  $("run").disabled = true;
+
+  const ticker = ($("ticker").value || "NVDA").toUpperCase();
+  t0 = Date.now();
+  timer = setInterval(() =>
+    setStatus("running", `running ${((Date.now() - t0) / 1000).toFixed(0)}s`), 500);
+
+  source = new EventSource(`/api/run?framework=${selected}&ticker=${encodeURIComponent(ticker)}`);
+  source.onmessage = e => {
+    const ev = JSON.parse(e.data);
+    if (ev.type === "final_report") {
+      $("reportBody").innerHTML = ev.report_html || "";
+      $("report").style.display = "block";
+      $("report").scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (ev.type === "done") {
+      clearInterval(timer);
+      setStatus("done", `completed in ${ev.elapsed}s`);
+      $("run").disabled = false;
+      source.close(); source = null;
+    } else {
+      if (ev.type === "error") { clearInterval(timer); setStatus("error", "failed"); }
+      addEvent(ev);
+    }
+  };
+  source.onerror = () => {
+    clearInterval(timer);
+    setStatus("error", "connection lost");
+    $("run").disabled = false;
+    if (source) { source.close(); source = null; }
+  };
+};
+</script>
+</body>
+</html>

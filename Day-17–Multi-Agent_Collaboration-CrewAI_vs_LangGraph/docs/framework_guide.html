@@ -1,0 +1,554 @@
+<title>Multi-Agent Frameworks: When to Use What</title>
+<style>
+  /* ================= design tokens ================= */
+  :root {
+    --paper: #f4f6f9;         /* cool slate ground */
+    --card: #ffffff;
+    --ink: #1c2530;
+    --ink-2: #55637a;         /* muted, blue-biased grey */
+    --line: #dde3ec;
+    --accent: #3d6b99;        /* steel blue chrome */
+    --code-bg: #edf1f6;
+    --lg: #0e9aa7;  --cw: #d9640e;  --ag: #7c6ae0;  --oa: #10a37f;
+    --lg-soft: #0e9aa71a; --cw-soft: #d9640e1a; --ag-soft: #7c6ae01a; --oa-soft: #10a37f1a;
+    --good: #2e7d4f; --warn: #a05517;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #10151d; --card: #171e29; --ink: #e6ecf5; --ink-2: #93a1b8;
+      --line: #26303f; --accent: #7ea8d4; --code-bg: #121924;
+      --lg: #2bc0cf; --cw: #f08a3c; --ag: #9d8cf0; --oa: #2fc79d;
+      --lg-soft: #2bc0cf22; --cw-soft: #f08a3c22; --ag-soft: #9d8cf022; --oa-soft: #2fc79d22;
+      --good: #5fbe8a; --warn: #df9a55;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #10151d; --card: #171e29; --ink: #e6ecf5; --ink-2: #93a1b8;
+    --line: #26303f; --accent: #7ea8d4; --code-bg: #121924;
+    --lg: #2bc0cf; --cw: #f08a3c; --ag: #9d8cf0; --oa: #2fc79d;
+    --lg-soft: #2bc0cf22; --cw-soft: #f08a3c22; --ag-soft: #9d8cf022; --oa-soft: #2fc79d22;
+    --good: #5fbe8a; --warn: #df9a55;
+  }
+  :root[data-theme="light"] {
+    --paper: #f4f6f9; --card: #ffffff; --ink: #1c2530; --ink-2: #55637a;
+    --line: #dde3ec; --accent: #3d6b99; --code-bg: #edf1f6;
+    --lg: #0e9aa7; --cw: #d9640e; --ag: #7c6ae0; --oa: #10a37f;
+    --lg-soft: #0e9aa71a; --cw-soft: #d9640e1a; --ag-soft: #7c6ae01a; --oa-soft: #10a37f1a;
+    --good: #2e7d4f; --warn: #a05517;
+  }
+
+  /* ================= base ================= */
+  * { box-sizing: border-box; }
+  body {
+    background: var(--paper); color: var(--ink); margin: 0;
+    font: 16.5px/1.65 Charter, Georgia, "Times New Roman", serif;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 56px 24px 96px; }
+  h1, h2, h3, h4, .sans {
+    font-family: Futura, "Avenir Next", "Century Gothic", "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.12; letter-spacing: -0.5px;
+       text-wrap: balance; margin: 10px 0 14px; }
+  h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.2px; text-wrap: balance; }
+  h3 { font-size: 17px; margin: 0 0 4px; }
+  p  { max-width: 66ch; }
+  section { margin-top: 72px; }
+  .eyebrow {
+    font-family: Futura, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 8px;
+  }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 62ch; }
+  code, pre {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13.2px;
+  }
+  code { background: var(--code-bg); border-radius: 4px; padding: 1px 6px; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px 18px; overflow-x: auto; line-height: 1.55; margin: 14px 0 0;
+  }
+  pre code { background: none; padding: 0; }
+  a { color: var(--accent); }
+  .muted { color: var(--ink-2); }
+
+  /* ================= decision rail (hero) ================= */
+  .rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 12px; margin-top: 30px; }
+  .rail a { text-decoration: none; color: inherit; }
+  .rcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+           padding: 16px 18px; height: 100%; transition: transform .12s ease; }
+  .rcard:hover { transform: translateY(-2px); }
+  .rcard .name { font-weight: 700; font-size: 15px; }
+  .rcard .use { font-size: 13.5px; color: var(--ink-2); margin-top: 6px;
+                font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.45; }
+  .rcard .pick { font-size: 12px; font-weight: 700; letter-spacing: 1.2px;
+                 text-transform: uppercase; margin-top: 12px;
+                 font-family: Futura, "Avenir Next", system-ui, sans-serif; }
+  .rcard.lg { border-top: 3px solid var(--lg); }  .rcard.lg .name, .rcard.lg .pick { color: var(--lg); }
+  .rcard.cw { border-top: 3px solid var(--cw); }  .rcard.cw .name, .rcard.cw .pick { color: var(--cw); }
+  .rcard.ag { border-top: 3px solid var(--ag); }  .rcard.ag .name, .rcard.ag .pick { color: var(--ag); }
+  .rcard.oa { border-top: 3px solid var(--oa); }  .rcard.oa .name, .rcard.oa .pick { color: var(--oa); }
+
+  /* ================= why-MAS table & matrix ================= */
+  .tablebox { overflow-x: auto; margin-top: 18px; }
+  table { border-collapse: collapse; width: 100%; background: var(--card);
+          border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+          font-family: "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 10px 14px; text-align: left;
+           vertical-align: top; }
+  th { font-family: Futura, "Avenir Next", system-ui, sans-serif; font-size: 12.5px;
+       letter-spacing: 1px; text-transform: uppercase; color: var(--ink-2); }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace;
+           font-size: 13px; }
+  .dot { font-size: 15px; letter-spacing: 2px; white-space: nowrap; }
+  .lg-t { color: var(--lg); font-weight: 600; } .cw-t { color: var(--cw); font-weight: 600; }
+  .ag-t { color: var(--ag); font-weight: 600; } .oa-t { color: var(--oa); font-weight: 600; }
+
+  /* ================= pattern diagrams ================= */
+  .patterns { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+              gap: 14px; margin-top: 20px; }
+  .pat { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+         padding: 16px 18px; }
+  .pat h3 { font-size: 15px; }
+  .pat .use { font-size: 13px; color: var(--ink-2);
+              font-family: "Segoe UI", system-ui, sans-serif; margin-top: 10px; }
+  .diagram { display: flex; align-items: center; justify-content: center; gap: 6px;
+             flex-wrap: wrap; margin-top: 12px; min-height: 84px; }
+  .node { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px;
+          border: 1.5px solid var(--accent); color: var(--accent);
+          border-radius: 7px; padding: 4px 9px; white-space: nowrap; }
+  .arrow { color: var(--ink-2); font-size: 13px; }
+  .col { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+
+  /* ================= framework deep dives ================= */
+  .fw { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+        padding: 26px 28px; margin-top: 22px; border-top-width: 4px; }
+  .fw.lg { border-top-color: var(--lg); } .fw.cw { border-top-color: var(--cw); }
+  .fw.ag { border-top-color: var(--ag); } .fw.oa { border-top-color: var(--oa); }
+  .fw .tagline { font-size: 14px; color: var(--ink-2); margin: 2px 0 0;
+                 font-family: "Segoe UI", system-ui, sans-serif; }
+  .fw .defn { margin-top: 14px; }
+  .fwhead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .mental { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: 12px;
+            font-weight: 700; letter-spacing: 0.6px;
+            font-family: Futura, "Avenir Next", system-ui, sans-serif; }
+  .fw.lg .mental { background: var(--lg-soft); color: var(--lg); }
+  .fw.cw .mental { background: var(--cw-soft); color: var(--cw); }
+  .fw.ag .mental { background: var(--ag-soft); color: var(--ag); }
+  .fw.oa .mental { background: var(--oa-soft); color: var(--oa); }
+  .proscons { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+              gap: 0 26px; margin-top: 16px; font-family: "Segoe UI", system-ui, sans-serif;
+              font-size: 14px; }
+  .proscons h4 { font-size: 12.5px; letter-spacing: 1.4px; text-transform: uppercase;
+                 margin: 14px 0 6px; }
+  .proscons .pro h4 { color: var(--good); } .proscons .con h4 { color: var(--warn); }
+  .proscons ul { margin: 0; padding-left: 20px; }
+  .proscons li { margin: 4px 0; }
+  .reach { margin-top: 18px; padding: 12px 16px; border-radius: 10px; font-size: 14px;
+           font-family: "Segoe UI", system-ui, sans-serif; }
+  .fw.lg .reach { background: var(--lg-soft); } .fw.cw .reach { background: var(--cw-soft); }
+  .fw.ag .reach { background: var(--ag-soft); } .fw.oa .reach { background: var(--oa-soft); }
+  .reach b { font-family: Futura, "Avenir Next", system-ui, sans-serif; }
+
+  /* ================= decision list & roadmap ================= */
+  .decide { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .decide .row { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+                 padding: 12px 16px; font-family: "Segoe UI", system-ui, sans-serif;
+                 font-size: 14.5px; display: flex; gap: 12px; flex-wrap: wrap;
+                 align-items: baseline; }
+  .decide .if { flex: 1 1 380px; }
+  .decide .then { font-weight: 700; white-space: nowrap;
+                  font-family: Futura, "Avenir Next", system-ui, sans-serif; }
+  .steps { margin-top: 18px; display: flex; flex-direction: column; gap: 10px;
+           counter-reset: step; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 14px 18px 14px 58px; position: relative;
+          font-family: "Segoe UI", system-ui, sans-serif; font-size: 14.5px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 16px; top: 14px; width: 28px; height: 28px;
+    border-radius: 50%; background: var(--accent); color: var(--paper);
+    display: flex; align-items: center; justify-content: center;
+    font: 700 14px/1 Futura, "Avenir Next", system-ui, sans-serif;
+  }
+  .step b { display: block; margin-bottom: 2px; }
+
+  .foot { margin-top: 80px; padding-top: 18px; border-top: 1px solid var(--line);
+          font-size: 13px; color: var(--ink-2);
+          font-family: "Segoe UI", system-ui, sans-serif; }
+  @media (prefers-reduced-motion: reduce) { .rcard, .rcard:hover { transition: none; transform: none; } }
+</style>
+
+<div class="wrap">
+
+  <!-- ================= HERO: the decision itself ================= -->
+  <header>
+    <p class="eyebrow">Engineering decision guide · 2026</p>
+    <h1>Four ways to build a multi-agent system — and when to use each</h1>
+    <p class="lede">LangGraph, CrewAI, AutoGen, and the OpenAI Agents SDK all orchestrate
+    teams of LLM agents — but each is built around a different mental model. This guide
+    pairs the concepts with a real, runnable comparison: the same <em>AI Stock Research
+    Team</em> (live market data + news → analysis → investment brief, on GPT-5)
+    implemented once per framework.</p>
+
+    <div class="rail">
+      <a href="#langgraph"><div class="rcard lg">
+        <div class="name">LangGraph</div>
+        <div class="use">Explicit state machine. You draw every node and edge.</div>
+        <div class="pick">Pick for control</div>
+      </div></a>
+      <a href="#crewai"><div class="rcard cw">
+        <div class="name">CrewAI</div>
+        <div class="use">Role-based team. Describe the org chart, call kickoff().</div>
+        <div class="pick">Pick for speed to demo</div>
+      </div></a>
+      <a href="#autogen"><div class="rcard ag">
+        <div class="name">AutoGen (AG2)</div>
+        <div class="use">Group-chat conversation. The flow emerges from dialogue.</div>
+        <div class="pick">Pick for flexibility</div>
+      </div></a>
+      <a href="#openai"><div class="rcard oa">
+        <div class="name">OpenAI Agents SDK</div>
+        <div class="use">Minimal primitives: tools + handoffs, production loop.</div>
+        <div class="pick">Pick for simplicity</div>
+      </div></a>
+    </div>
+  </header>
+
+  <!-- ================= WHY MULTI-AGENT ================= -->
+  <section>
+    <p class="eyebrow">Foundations</p>
+    <h2>Why multi-agent at all?</h2>
+    <p>A <strong>multi-agent system (MAS)</strong> splits a job across several LLM agents,
+    each with a narrow role, communicating through an orchestration layer. One capable
+    model with tools is often enough — reach for multiple agents when a single agent hits
+    one of three walls:</p>
+    <div class="tablebox">
+      <table>
+        <tr><th>Single-agent limit</th><th>Symptom</th><th>Multi-agent answer</th></tr>
+        <tr><td><b>Context length</b></td><td>Forgets instructions mid-task as the
+          transcript grows</td><td>Each agent works on a focused subtask with a clean
+          context</td></tr>
+        <tr><td><b>Specialization</b></td><td>One prompt trying to do everything does
+          everything poorly</td><td>Purpose-built agents: researcher, analyst,
+          writer…</td></tr>
+        <tr><td><b>Parallelism</b></td><td>Sequential steps make long tasks slow</td>
+          <td>Independent subtasks run at the same time</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= FOUR PATTERNS ================= -->
+  <section>
+    <p class="eyebrow">Architecture</p>
+    <h2>The four orchestration patterns</h2>
+    <p>Every framework below is, at heart, a different way of expressing these shapes.</p>
+    <div class="patterns">
+      <div class="pat">
+        <h3>Sequential</h3>
+        <div class="diagram">
+          <span class="node">research</span><span class="arrow">→</span>
+          <span class="node">analyze</span><span class="arrow">→</span>
+          <span class="node">write</span>
+        </div>
+        <p class="use">Each agent's output feeds the next. Reports, content pipelines.
+        <em>CrewAI's default.</em></p>
+      </div>
+      <div class="pat">
+        <h3>Parallel</h3>
+        <div class="diagram">
+          <span class="node">start</span><span class="arrow">⇉</span>
+          <div class="col"><span class="node">agent A</span><span class="node">agent B</span></div>
+          <span class="arrow">⇉</span><span class="node">merge</span>
+        </div>
+        <p class="use">Independent subtasks fan out, then join. Multi-source research.
+        <em>LangGraph makes the join explicit.</em></p>
+      </div>
+      <div class="pat">
+        <h3>Supervisor</h3>
+        <div class="diagram">
+          <div class="col">
+            <span class="node">supervisor</span><span class="arrow">↙ ↓ ↘</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+              <span class="node">search</span><span class="node">code</span><span class="node">docs</span>
+            </div>
+          </div>
+        </div>
+        <p class="use">One router dynamically assigns workers. Triage, dynamic task
+        distribution. <em>AutoGen's chat manager; OpenAI SDK handoffs.</em></p>
+      </div>
+      <div class="pat">
+        <h3>Hierarchical</h3>
+        <div class="diagram">
+          <div class="col">
+            <span class="node">executive</span><span class="arrow">↙ ↘</span>
+            <div style="display:flex;gap:14px">
+              <div class="col"><span class="node">manager A</span><span class="arrow">↓</span><span class="node">workers</span></div>
+              <div class="col"><span class="node">manager B</span><span class="arrow">↓</span><span class="node">workers</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="use">Nested supervisors for large systems. Start simpler than this —
+        almost everyone should.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DEEP DIVES ================= -->
+  <section id="langgraph">
+    <p class="eyebrow">Deep dive · 1 of 4</p>
+    <div class="fw lg">
+      <div class="fwhead"><h2>LangGraph</h2><span class="mental">mental model: state machine</span></div>
+      <p class="tagline">by LangChain · agents are nodes in a graph; typed state flows along edges you draw</p>
+      <p class="defn">You define a shared, typed state and wire plain Python functions
+      into an explicit graph. Nothing happens that you didn't draw — which is exactly
+      why production teams like it: every path is inspectable, checkpointable, and
+      replayable.</p>
+<pre><code>class ResearchState(TypedDict):
+    ticker: str
+    raw_research: Annotated[list[str], operator.add]  # parallel-safe merge
+    analysis: str
+
+workflow = StateGraph(ResearchState)
+workflow.add_edge(START, "market_data")     # fan-out: both run
+workflow.add_edge(START, "news")            #          in parallel
+workflow.add_edge(["market_data", "news"], "analyst")  # explicit join
+workflow.add_edge("analyst", "writer")</code></pre>
+      <div class="proscons">
+        <div class="pro"><h4>Strengths</h4><ul>
+          <li>Precise control: conditional edges, loops, explicit parallelism</li>
+          <li>State persistence &amp; checkpoints → pause, replay, time-travel debug</li>
+          <li>First-class human-in-the-loop interrupts</li>
+          <li>LangSmith tracing; biggest ecosystem/community</li>
+        </ul></div>
+        <div class="con"><h4>Watch-outs</h4><ul>
+          <li>Steepest learning curve of the four (graphs, reducers, checkpointers)</li>
+          <li>More boilerplate for simple pipelines</li>
+          <li>LangChain ecosystem churn can outdate examples quickly</li>
+        </ul></div>
+      </div>
+      <div class="reach"><b>Reach for it when:</b> flows are complex or conditional,
+      you need checkpoints/resume, humans must approve steps, or you're building the
+      production system you'll still be debugging next year.</div>
+    </div>
+  </section>
+
+  <section id="crewai">
+    <p class="eyebrow">Deep dive · 2 of 4</p>
+    <div class="fw cw">
+      <div class="fwhead"><h2>CrewAI</h2><span class="mental">mental model: human team</span></div>
+      <p class="tagline">independent framework · agents get a role, goal &amp; backstory; a crew executes tasks</p>
+      <p class="defn">You describe the team the way you'd write job postings, describe
+      the work the way you'd write a project brief, and CrewAI runs the meeting. It's
+      the least orchestration code of the four — the framework owns the execution loop.</p>
+<pre><code>analyst = Agent(
+    role="Analyst",
+    goal="Turn raw research into numbers-driven insights",
+    backstory="A buy-side analyst known for balanced bull/bear thinking.",
+)
+analysis_task = Task(
+    description="Synthesize the market data and news…",
+    expected_output="Insights, bull/bear cases and a stance.",
+    agent=analyst,
+    context=[market_data_task, news_task],   # ← receives their outputs
+)
+crew = Crew(agents=[…], tasks=[…], process=Process.sequential)
+result = crew.kickoff()</code></pre>
+      <div class="proscons">
+        <div class="pro"><h4>Strengths</h4><ul>
+          <li>Fastest idea→working-demo of the four; very readable code</li>
+          <li>role/goal/backstory prompting measurably shapes agent behavior</li>
+          <li><code>expected_output</code> acts as a per-task quality contract</li>
+          <li>Rich built-in tool library; hierarchical (manager-led) mode</li>
+        </ul></div>
+        <div class="con"><h4>Watch-outs</h4><ul>
+          <li>The internal ReAct loop is a black box — less control over each step</li>
+          <li>Extra LLM round-trips → slowest &amp; costliest in our benchmark</li>
+          <li>Heavy dependency footprint</li>
+        </ul></div>
+      </div>
+      <div class="reach"><b>Reach for it when:</b> you're prototyping, building
+      content/research pipelines, or your team thinks in roles and deliverables
+      rather than graphs and states.</div>
+    </div>
+  </section>
+
+  <section id="autogen">
+    <p class="eyebrow">Deep dive · 3 of 4</p>
+    <div class="fw ag">
+      <div class="fwhead"><h2>AutoGen (AG2)</h2><span class="mental">mental model: conversation</span></div>
+      <p class="tagline">community-driven fork of Microsoft's AutoGen · agents talk in a group chat; a manager picks who speaks</p>
+      <p class="defn">Instead of wiring a flow, you put agents in a room. An LLM-powered
+      chat manager reads the conversation and selects the next speaker; tools suggested
+      by assistant agents are executed by a separate "user proxy" — a clean security
+      boundary. The flow <em>emerges</em>, so you add rails where it matters.</p>
+<pre><code>groupchat = autogen.GroupChat(
+    agents=[user_proxy, market_data, news, analyst, writer],
+    speaker_selection_method="auto",        # LLM picks the next speaker
+    allowed_or_disallowed_speaker_transitions=transitions,  # …within rails
+    speaker_transitions_type="allowed",
+    max_round=20,
+)
+# assistants SUGGEST tool calls; the proxy EXECUTES them
+autogen.register_function(get_stock_quote,
+    caller=market_data, executor=user_proxy, description="…")
+user_proxy.initiate_chat(manager, message="Research NVDA…")</code></pre>
+      <div class="proscons">
+        <div class="pro"><h4>Strengths</h4><ul>
+          <li>Handles problems where the path isn't known upfront</li>
+          <li>Built-in code execution (Docker/local) — great for coding agents</li>
+          <li>Natural human-in-the-loop: a human is just another chat participant</li>
+          <li>Caller/executor split sandboxes side effects</li>
+        </ul></div>
+        <div class="con"><h4>Watch-outs</h4><ul>
+          <li>Emergent flow = less predictable; needs rails &amp; round caps</li>
+          <li>Conversation rounds add latency and token cost</li>
+          <li>Naming confusion: AG2 (this API) vs Microsoft's rewritten AutoGen</li>
+        </ul></div>
+      </div>
+      <div class="reach"><b>Reach for it when:</b> the task is exploratory or
+      code-heavy (write→run→debug loops), or a human should be able to jump into
+      the agents' conversation at any point.</div>
+    </div>
+  </section>
+
+  <section id="openai">
+    <p class="eyebrow">Deep dive · 4 of 4</p>
+    <div class="fw oa">
+      <div class="fwhead"><h2>OpenAI Agents SDK</h2><span class="mental">mental model: minimal primitives</span></div>
+      <p class="tagline">by OpenAI · an Agent is instructions + tools + handoffs; a Runner executes it</p>
+      <p class="defn">The smallest abstraction that's still production-ready. Complex
+      systems compose from two moves: call another agent <em>as a tool</em> (it answers
+      and returns), or <em>hand off</em> the conversation (it takes over). Tracing,
+      guardrails and sessions come built in.</p>
+<pre><code>analyst = Agent(
+    name="Analyst",
+    instructions="Gather data, synthesize, then hand off to the writer.",
+    tools=[
+        market_data_agent.as_tool(tool_name="fetch_market_data", …),
+        news_researcher.as_tool(tool_name="fetch_news", …),
+    ],
+    handoffs=[report_writer],     # control transfer — writer owns the finish
+    model="gpt-5",
+)
+result = await Runner.run(analyst, "Research NVDA…")</code></pre>
+      <div class="proscons">
+        <div class="pro"><h4>Strengths</h4><ul>
+          <li>Lowest learning curve — productive in an afternoon</li>
+          <li>Fastest &amp; cheapest in our benchmark (fewest LLM calls)</li>
+          <li>Built-in tracing, guardrails, sessions, streamed run events</li>
+          <li>Agents-as-tools vs handoff is a genuinely elegant distinction</li>
+        </ul></div>
+        <div class="con"><h4>Watch-outs</h4><ul>
+          <li>Tightest coupling to one vendor's ecosystem</li>
+          <li>Fewer batteries than CrewAI, less flow control than LangGraph</li>
+          <li>Youngest community of the four</li>
+        </ul></div>
+      </div>
+      <div class="reach"><b>Reach for it when:</b> you want triage/handoff patterns
+      (support bots, routing), you're already on OpenAI, or you want the least code
+      between you and a working production agent.</div>
+    </div>
+  </section>
+
+  <!-- ================= MATRIX ================= -->
+  <section>
+    <p class="eyebrow">Head to head</p>
+    <h2>Selection matrix</h2>
+    <div class="tablebox">
+      <table>
+        <tr><th>Requirement</th><th class="lg-t">LangGraph</th><th class="cw-t">CrewAI</th>
+            <th class="ag-t">AutoGen</th><th class="oa-t">OpenAI SDK</th></tr>
+        <tr><td>Learning curve (lower = easier)</td><td>steep</td><td>gentle</td>
+            <td>moderate</td><td>gentlest</td></tr>
+        <tr><td>Flow control &amp; state</td><td class="dot">●●●●●</td><td class="dot">●●○○○</td>
+            <td class="dot">●●●○○</td><td class="dot">●●●○○</td></tr>
+        <tr><td>Role/team ergonomics</td><td class="dot">●●●○○</td><td class="dot">●●●●●</td>
+            <td class="dot">●●●○○</td><td class="dot">●●●●○</td></tr>
+        <tr><td>Dynamic/emergent flows</td><td class="dot">●●●○○</td><td class="dot">●●○○○</td>
+            <td class="dot">●●●●●</td><td class="dot">●●●○○</td></tr>
+        <tr><td>Code execution support</td><td class="dot">●●●○○</td><td class="dot">●●●○○</td>
+            <td class="dot">●●●●●</td><td class="dot">●●●○○</td></tr>
+        <tr><td>Production tooling (tracing, replay)</td><td class="dot">●●●●●</td>
+            <td class="dot">●●●●○</td><td class="dot">●●●●○</td><td class="dot">●●●●●</td></tr>
+        <tr><td>Vendor flexibility</td><td class="dot">●●●●●</td><td class="dot">●●●●●</td>
+            <td class="dot">●●●●○</td><td class="dot">●●○○○</td></tr>
+        <tr><td>Same task, same model — wall clock*</td><td class="num">~60 s</td>
+            <td class="num">~180 s</td><td class="num">~170 s</td><td class="num">~40 s</td></tr>
+      </table>
+    </div>
+    <p class="muted" style="font-size:13.5px; margin-top:10px;">* Single indicative runs
+    of the identical stock-research pipeline on GPT-5 (low reasoning effort), July 2026.
+    The spread isn't "who's fastest" — it's that <b>orchestration style shows up as
+    latency and cost</b>: CrewAI's ReAct loops and AutoGen's conversation rounds make
+    more LLM calls than LangGraph's drawn edges or the SDK's focused handoffs.</p>
+  </section>
+
+  <!-- ================= DECISION ================= -->
+  <section>
+    <p class="eyebrow">The short version</p>
+    <h2>Which one should you use?</h2>
+    <div class="decide">
+      <div class="row"><span class="if">Complex conditional flows, checkpoints, replay,
+        human approval gates</span><span class="then lg-t">→ LangGraph</span></div>
+      <div class="row"><span class="if">Intuitive team design, content/research pipelines,
+        fastest launch</span><span class="then cw-t">→ CrewAI</span></div>
+      <div class="row"><span class="if">Code execution loops, exploratory tasks, humans
+        inside the conversation</span><span class="then ag-t">→ AutoGen (AG2)</span></div>
+      <div class="row"><span class="if">Simple handoffs, production loop with minimal
+        code, OpenAI ecosystem</span><span class="then oa-t">→ OpenAI Agents SDK</span></div>
+    </div>
+    <p style="margin-top:16px;">Two honest caveats. First: <b>most "multi-agent" problems
+    are solved by one good agent with good tools</b> — add agents only when you hit the
+    walls above. Second: these frameworks are converging; the durable skill is the
+    patterns (state, roles, conversation, handoffs), not any one API.</p>
+  </section>
+
+  <!-- ================= THE DEMO REPO ================= -->
+  <section>
+    <p class="eyebrow">See it, don't just read it</p>
+    <h2>The companion repo: one use case, four implementations</h2>
+    <p>Every claim above is backed by runnable code: an <b>AI Stock Research Team</b> —
+    📊 Market Data Agent (Finnhub) and 📰 News Researcher (Tavily) feed a 🔍 Analyst,
+    whose bull/bear synthesis a ✍️ Report Writer turns into an investment brief. Same
+    agents, same tools, same GPT-5 model in all four files; only the orchestration
+    differs.</p>
+<pre><code># each file is a self-documenting CLI with color-coded output
+python langgraph_agent.py NVDA      # state graph, parallel fan-out/fan-in
+python crewai_agent.py   AAPL       # role-based crew, kickoff()
+python autogen_agent.py  TSLA       # group chat, LLM-selected speakers
+python openai_agent.py   AMD        # agents-as-tools + handoff
+
+# or watch the agents work live in a browser
+python webui/server.py              # → http://localhost:8000</code></pre>
+    <p class="muted" style="font-size:14px;">Each file's docstring explains the
+    framework's mental model, what the demo showcases, and when to pick it —
+    the code is the documentation.</p>
+  </section>
+
+  <!-- ================= ROADMAP ================= -->
+  <section>
+    <p class="eyebrow">Getting started</p>
+    <h2>A learning roadmap that actually works</h2>
+    <div class="steps">
+      <div class="step"><b>Week 1 — OpenAI Agents SDK.</b> Build a triage agent with two
+        specialists and a handoff. Smallest concept count; you'll understand tools vs
+        handoffs, which every framework reuses.</div>
+      <div class="step"><b>Weeks 2–3 — CrewAI.</b> Build a researcher → analyst → writer
+        pipeline. Learn role design and task contracts (<code>expected_output</code>).</div>
+      <div class="step"><b>Month 2 — LangGraph.</b> Rebuild the same pipeline as a graph;
+        add a conditional edge, a checkpoint, and a human-approval interrupt. This is the
+        production skill set.</div>
+      <div class="step"><b>Month 3+ — Observability &amp; evals.</b> Add tracing
+        (LangSmith/Langfuse), automatic output evals, and CI. Multi-agent systems without
+        observability are undebuggable in production.</div>
+    </div>
+  </section>
+
+  <div class="foot">
+    Companion artifact to the <b>multi-agent framework comparison repo</b> · timings are
+    single indicative runs, July 2026 · generated reports are LLM output over live
+    market data — not financial advice.
+  </div>
+</div>
