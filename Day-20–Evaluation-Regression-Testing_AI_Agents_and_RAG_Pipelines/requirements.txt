@@ -1,0 +1,12 @@
+python-dotenv
+ragas>=0.4,<1.0
+chromadb
+langchain
+langchain-core
+langchain-text-splitters
+langchain-ollama
+langchain-community
+langchain-chroma
+pandas
+numpy
+datasets
