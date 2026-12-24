@@ -1,0 +1,1 @@
+Our Day 1 focus is getting our local development environments ready. Herewith sharing the setup guides for Git and Ollama right below—please get these configured so we are ready to start building! Happy Learning!
