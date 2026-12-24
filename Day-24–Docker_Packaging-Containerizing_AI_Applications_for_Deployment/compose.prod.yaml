@@ -1,0 +1,14 @@
+services:
+  api-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    ports:
+      - "${PROD_PORT:-8001}:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
