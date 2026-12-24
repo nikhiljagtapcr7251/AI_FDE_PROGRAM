@@ -1,0 +1,20 @@
+services:
+  api:
+    build: .
+    ports:
+      - "${HOST_PORT:-8002}:8000"
+    environment:
+      DATABASE_URL: sqlite:////data/fastapi_poc.db
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-me}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    volumes:
+      - api_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    init: true
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  api_data:
