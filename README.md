@@ -77,7 +77,7 @@ links to jump directly to a topic.
 | 18 | [Integrated multi-agent workflows](<Day-18%E2%80%93Agent_Orchestration-Building_Integrated_Multi-Agent_Workflows/>) | Compose agents and tools into a coordinated workflow. |
 | 19 | [Tracing and observability](<Day-19%E2%80%93Tracing_Observability-Monitoring_and_Debugging_AI_Agents/>) | Inspect runs, trace behavior, and debug agent applications. |
 
-### Phase 4: Evaluation, safety, reliability, and delivery (Days 20–24)
+### Phase 4: Evaluation, safety, reliability, CI, and delivery (Days 20–25)
 
 | Day | Topic | What you practice |
 | --- | --- | --- |
@@ -86,6 +86,7 @@ links to jump directly to a topic.
 | 22 | [Guardrails and permissions](<Day-22%E2%80%93Guardrails -Permissions-Building_Secure_and_Controlled_AI_Agents/>) | Enforce allowed actions, authorization, approvals, and audit behavior. |
 | 23 | [Agent reliability](<Day-23%E2%80%93Reliability-Building_Resilient_Production-Ready_AI_Agents/>) | Practice resilient behavior and production-minded failure handling. |
 | 24 | [Docker packaging](<Day-24%E2%80%93Docker_Packaging-Containerizing_AI_Applications_for_Deployment/>) | Package an API as a container and run it with Docker Compose. |
+| 25 | [GitHub Actions CI](<Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/>) | Automate linting, pytest, dependency audit, build validation, and quality gates. |
 
 ## How this connects to today's applied-AI work
 
@@ -166,6 +167,7 @@ day may conflict with another day's stack.
 - [Day 20 RAG evaluation](<Day-20%E2%80%93Evaluation-Regression-Testing_AI_Agents_and_RAG_Pipelines/>).
 - [Day 21 AI security POC](<Day-21%E2%80%93AI_Security-Securing_LLMs_and_AI_Agent_Applications/>).
 - [Day 24 Docker packaging POC](<Day-24%E2%80%93Docker_Packaging-Containerizing_AI_Applications_for_Deployment/>).
+- [Day 25 GitHub Actions CI POC](<Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/>).
 
 ## Reference documentation
 

@@ -1,0 +1,144 @@
+name: Day 25 - FastAPI CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/requirements.txt
+            Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+
+      - name: Run Ruff lint
+        run: ruff check .
+
+      - name: Check Ruff formatting
+        run: ruff format --check .
+
+  test:
+    name: Pytest API tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/requirements.txt
+            Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+
+      - name: Run automated tests
+        env:
+          PYTHONPATH: .
+        run: pytest -v
+
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/requirements.txt
+
+      - name: Install application dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pip-audit
+
+      - name: Audit known dependency vulnerabilities
+        run: pip-audit -r requirements.txt --progress-spinner off
+
+  build:
+    name: Build and import validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/requirements.txt
+            Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Validate application import
+        env:
+          PYTHONPATH: .
+        run: python -c "from app.main import app; assert app.title"
+
+  ci-success:
+    name: CI quality gate
+    if: always()
+    needs:
+      - lint
+      - test
+      - dependency-audit
+      - build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every CI job to pass
+        if: |
+          needs.lint.result != 'success' ||
+          needs.test.result != 'success' ||
+          needs.dependency-audit.result != 'success' ||
+          needs.build.result != 'success'
+        run: |
+          echo "One or more required CI checks failed."
+          exit 1
