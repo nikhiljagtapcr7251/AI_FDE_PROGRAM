@@ -1,0 +1,90 @@
+[
+  {
+    "scenario_id": "retail-voice-crm",
+    "title": "Retail Billing & Order Support (Voice + CRM)",
+    "description": "Mid-size retail contact center modernizing voice routing, IVR self-service, and Salesforce screen-pop.",
+    "business_context": "A national retail support center handles 45,000 monthly voice calls and wants to reduce transfers and average handle time while integrating with Salesforce Service Cloud.",
+    "goals": [
+      "Route billing, order status, and technical warranty calls to dedicated skills",
+      "Enable Salesforce screen-pop using customer account number",
+      "Reduce warm transfers by 25% and provide callback-in-queue during peaks"
+    ],
+    "channels": ["voice", "sms"],
+    "systems": ["Salesforce Service Cloud", "ERP Order API"],
+    "constraints": [
+      "Keep existing Salesforce Service Cloud case workflows",
+      "Zero downtime cutover with phased pilot rollout"
+    ],
+    "requirements": [
+      "Business-hours and holiday routing with overflow to voicemail or callback",
+      "Modular IVR Studio scripts with fallback to live agent on API timeout",
+      "WFM forecasting and call recording quality review"
+    ],
+    "compliance": ["SOC 2"],
+    "priority": "high"
+  },
+  {
+    "scenario_id": "healthcare-hipaa-omnichannel",
+    "title": "Healthcare Patient Access (HIPAA Omnichannel + Bot)",
+    "description": "Regional healthcare network adding chat/SMS virtual agent containment with strict HIPAA guardrails.",
+    "business_context": "A regional hospital network wants to deploy omnichannel patient access across voice, web chat, and SMS for appointment scheduling and prescription refill inquiries under strict HIPAA rules.",
+    "goals": [
+      "Automate appointment reminders and clinic hours inquiries with a virtual agent",
+      "Warm-transfer complex clinical questions to nurse triage agents with full summary",
+      "Protect patient PHI with redaction, regional residency, and audit trails"
+    ],
+    "channels": ["voice", "chat", "sms"],
+    "systems": ["EHR Scheduling API", "ServiceNow", "Enterprise SSO"],
+    "constraints": [
+      "Strict HIPAA compliance and BAA-verified vendor boundaries",
+      "No PHI allowed in unredacted logs or LLM prompt history"
+    ],
+    "requirements": [
+      "SAML 2.0 SSO with RBAC for supervisors and agents",
+      "RAG-grounded bot responses with confidence thresholds and escape-to-agent",
+      "Retention policy and immutable audit logging for every patient interaction"
+    ],
+    "compliance": ["HIPAA", "SOC 2"],
+    "priority": "critical"
+  },
+  {
+    "scenario_id": "finserv-pci-multiturn",
+    "title": "Financial Services Collections & Payments (PCI-DSS)",
+    "description": "Multi-turn demo starting with voice/email requirements and adding PCI payment isolation in Turn 2.",
+    "business_context": "A retail banking contact center needs secure inbound voice and email handling for card servicing, dispute intake, and bill payments while passing PCI-DSS audits.",
+    "goals": [
+      "Isolate payment capture so card numbers never enter recordings or transcripts",
+      "Route fraud disputes to priority queues with SLA alerting",
+      "Maintain full traceability from requirement intake to human-approved design"
+    ],
+    "channels": ["voice", "email"],
+    "systems": ["Payment Gateway", "Zendesk", "Okta SSO"],
+    "constraints": [
+      "Strict PCI-DSS scope reduction using pause/resume recording and DTMF masking",
+      "Human architect sign-off required before any production tenant change"
+    ],
+    "requirements": [
+      "Automated redaction for sensitive call recording segments",
+      "Circuit-breaker fallback when the payment gateway times out",
+      "Phased UAT, rollback triggers, and hypercare runbook"
+    ],
+    "compliance": ["PCI-DSS", "GDPR"],
+    "priority": "critical",
+    "follow_up_turn": "Also add web chat support with virtual agent FAQ containment and ServiceNow escalation tickets, keeping PCI-DSS masking enabled."
+  },
+  {
+    "scenario_id": "clarification-vague-brief",
+    "title": "Underspecified Brief (Clarification Loop Demo)",
+    "description": "Shows how LangGraph conditional routing asks targeted discovery questions when inputs lack detail.",
+    "business_context": "We want to improve our customer support center with AI soon.",
+    "goals": [
+      "Improve customer support"
+    ],
+    "channels": [],
+    "systems": [],
+    "constraints": [],
+    "requirements": [],
+    "compliance": [],
+    "priority": "medium"
+  }
+]

@@ -1,0 +1,10 @@
+-r requirements.txt
+pip-audit>=2.7,<3.0
+pytest>=8.0,<9.0
+ruff>=0.11,<1.0
+# Optional vector/LLM backends:
+# chromadb>=1.0,<2.0
+# sentence-transformers>=3.0
+# ollama>=0.5,<1.0
+# langchain-groq>=0.2
+# langchain-openai>=0.3

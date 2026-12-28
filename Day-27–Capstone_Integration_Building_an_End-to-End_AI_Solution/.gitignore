@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.ruff_cache/
+.env
+*.db
+*.db-wal
+*.db-shm
+data/uploads/
+data/chroma_db/
+reports/*.json
+!reports/.gitkeep
+.DS_Store
+Thumbs.db
