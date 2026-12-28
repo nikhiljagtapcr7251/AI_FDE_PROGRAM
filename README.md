@@ -77,7 +77,7 @@ links to jump directly to a topic.
 | 18 | [Integrated multi-agent workflows](<Day-18%E2%80%93Agent_Orchestration-Building_Integrated_Multi-Agent_Workflows/>) | Compose agents and tools into a coordinated workflow. |
 | 19 | [Tracing and observability](<Day-19%E2%80%93Tracing_Observability-Monitoring_and_Debugging_AI_Agents/>) | Inspect runs, trace behavior, and debug agent applications. |
 
-### Phase 4: Evaluation, safety, reliability, CI, and delivery (Days 20–25)
+### Phase 4: Evaluation, safety, reliability, CI, and delivery (Days 20–26)
 
 | Day | Topic | What you practice |
 | --- | --- | --- |
@@ -87,6 +87,7 @@ links to jump directly to a topic.
 | 23 | [Agent reliability](<Day-23%E2%80%93Reliability-Building_Resilient_Production-Ready_AI_Agents/>) | Practice resilient behavior and production-minded failure handling. |
 | 24 | [Docker packaging](<Day-24%E2%80%93Docker_Packaging-Containerizing_AI_Applications_for_Deployment/>) | Package an API as a container and run it with Docker Compose. |
 | 25 | [GitHub Actions CI](<Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/>) | Automate linting, pytest, dependency audit, build validation, and quality gates. |
+| 26 | [System design for enterprise AI](<Day-26%E2%80%93System_Design-Architecting_%20Enterprise-Ready_AI_Solutions/>) | Design a CXone implementation assistant with HLD/LLD, human approval, threat model, cost/latency analysis, and project-specific GitHub Actions validation. |
 
 ## How this connects to today's applied-AI work
 
@@ -168,6 +169,7 @@ day may conflict with another day's stack.
 - [Day 21 AI security POC](<Day-21%E2%80%93AI_Security-Securing_LLMs_and_AI_Agent_Applications/>).
 - [Day 24 Docker packaging POC](<Day-24%E2%80%93Docker_Packaging-Containerizing_AI_Applications_for_Deployment/>).
 - [Day 25 GitHub Actions CI POC](<Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/>).
+- [Day 26 system-design assistant](<Day-26%E2%80%93System_Design-Architecting_%20Enterprise-Ready_AI_Solutions/>) - architecture documents and an offline FastAPI POC, validated by the [Day-26 GitHub Actions workflow](<.github/workflows/day26-ci.yml>).
 
 ## Reference documentation
 

@@ -1,0 +1,26 @@
+[
+  {
+    "source_id": "implementation-discovery-v1",
+    "title": "Implementation discovery checklist (illustrative)",
+    "version": "1",
+    "content": "Capture business goals, channels, regions, existing systems, constraints, success measures, owners, and unresolved questions before designing a contact-center implementation."
+  },
+  {
+    "source_id": "routing-design-v1",
+    "title": "Routing design principles (illustrative)",
+    "version": "1",
+    "content": "Document routing intents, queue ownership, business hours, overflow behavior, transfer paths, and measurable outcomes. Verify every capability and setting in current approved CXone documentation and the customer's tenant."
+  },
+  {
+    "source_id": "integration-boundaries-v1",
+    "title": "Enterprise integration boundaries (illustrative)",
+    "version": "1",
+    "content": "Use a separately authorized integration adapter for CRM and contact-center APIs. Apply tenant-scoped identity, least privilege, input validation, timeouts, idempotency, audit events, and human approval for high-impact changes."
+  },
+  {
+    "source_id": "privacy-review-v1",
+    "title": "Privacy and data review (illustrative)",
+    "version": "1",
+    "content": "Classify requirement data, minimize personal data, define retention and region constraints, control model-provider egress, redact logs, and obtain customer security and privacy approval."
+  }
+]

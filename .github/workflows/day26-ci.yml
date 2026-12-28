@@ -1,0 +1,64 @@
+name: Day 26 - System Design CI
+
+on:
+  pull_request:
+    paths:
+      - "Day-26–System_Design-Architecting_ Enterprise-Ready_AI_Solutions/**"
+      - ".github/workflows/day26-ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "Day-26–System_Design-Architecting_ Enterprise-Ready_AI_Solutions/**"
+      - ".github/workflows/day26-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: day26-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: Day-26–System_Design-Architecting_ Enterprise-Ready_AI_Solutions
+
+jobs:
+  quality:
+    name: Lint, test, audit, and validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            Day-26–System_Design-Architecting_ Enterprise-Ready_AI_Solutions/requirements.txt
+            Day-26–System_Design-Architecting_ Enterprise-Ready_AI_Solutions/requirements-dev.txt
+
+      - name: Install project and development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Run Ruff lint
+        run: ruff check app tests
+
+      - name: Check Ruff formatting
+        run: ruff format --check app tests
+
+      - name: Run tests
+        run: pytest -v
+
+      - name: Audit application dependencies
+        run: pip-audit -r requirements.txt --progress-spinner off
+
+      - name: Validate Python compilation and application import
+        run: |
+          python -m compileall -q app tests
+          python -c "from app.main import app; assert app.title"
