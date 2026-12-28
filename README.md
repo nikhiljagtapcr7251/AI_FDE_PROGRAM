@@ -77,7 +77,7 @@ links to jump directly to a topic.
 | 18 | [Integrated multi-agent workflows](<Day-18%E2%80%93Agent_Orchestration-Building_Integrated_Multi-Agent_Workflows/>) | Compose agents and tools into a coordinated workflow. |
 | 19 | [Tracing and observability](<Day-19%E2%80%93Tracing_Observability-Monitoring_and_Debugging_AI_Agents/>) | Inspect runs, trace behavior, and debug agent applications. |
 
-### Phase 4: Evaluation, safety, reliability, CI, and delivery (Days 20–27)
+### Phase 4: Evaluation, safety, reliability, CI, and delivery (Days 20–28)
 
 | Day | Topic | What you practice |
 | --- | --- | --- |
@@ -89,6 +89,7 @@ links to jump directly to a topic.
 | 25 | [GitHub Actions CI](<Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/>) | Automate linting, pytest, dependency audit, build validation, and quality gates. |
 | 26 | [System design for enterprise AI](<Day-26%E2%80%93System_Design-Architecting_%20Enterprise-Ready_AI_Solutions/>) | Design a CXone implementation assistant with HLD/LLD, human approval, threat model, cost/latency analysis, and project-specific GitHub Actions validation. |
 | 27 | [Capstone integration](<Day-27%E2%80%93Capstone_Integration_Building_an_End-to-End_AI_Solution/>) | Build an end-to-end CXone implementation assistant integrating FastAPI, trust-aware RAG, stateful LangGraph orchestration, stdio MCP tools, SQLite sessions, Web UI, guardrails, fallbacks, tests, and GitHub Actions CI. |
+| 28 | [End-to-end validation and QA](<Day-28%E2%80%93End-to-End_Validation_Testing_and_QA_for_AI_Applications/>) | Validate the capstone across acceptance, functional, negative, security, AI response quality, and regression suites; log and fix 6 real defects and document release readiness. |
 
 ## How this connects to today's applied-AI work
 
@@ -172,6 +173,7 @@ day may conflict with another day's stack.
 - [Day 25 GitHub Actions CI POC](<Day-25-CI_Pipeline_Automating_Code_Quality_and_Testing_with_GitHub_Actions/>).
 - [Day 26 system-design assistant](<Day-26%E2%80%93System_Design-Architecting_%20Enterprise-Ready_AI_Solutions/>) - architecture documents and an offline FastAPI POC, validated by the [Day-26 GitHub Actions workflow](<.github/workflows/day26-ci.yml>).
 - [Day 27 capstone integration](<Day-27%E2%80%93Capstone_Integration_Building_an_End-to-End_AI_Solution/>) - end-to-end CXone implementation assistant uniting FastAPI, trust-aware RAG, LangGraph, stdio MCP tools, SQLite sessions, Web UI, guardrails, fallbacks, and integration tests, validated by the [Day-27 GitHub Actions workflow](<.github/workflows/day27-ci.yml>).
+- [Day 28 end-to-end validation and QA](<Day-28%E2%80%93End-to-End_Validation_Testing_and_QA_for_AI_Applications/>) - acceptance, functional, negative, security, response-quality, and regression validation against Day 27, with defect log, before/after probe evidence, limitations, and [Day-28 GitHub Actions workflow](<.github/workflows/day28-ci.yml>).
 
 ## Reference documentation
 

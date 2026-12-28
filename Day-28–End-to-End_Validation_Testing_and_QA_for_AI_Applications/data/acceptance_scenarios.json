@@ -1,0 +1,119 @@
+[
+  {
+    "id": "ACC-01",
+    "title": "Retail Voice Routing & Salesforce Screen-Pop",
+    "category": "functional",
+    "input": {
+      "business_context": "A national retail contact center handles 45,000 monthly voice calls and wants skill-based billing/order routing with Salesforce Service Cloud screen-pop and callback-in-queue.",
+      "goals": [
+        "Separate billing and order-status skills to reduce transfers",
+        "Enable Salesforce screen-pop via ANI/account ID"
+      ],
+      "channels": ["voice", "sms"],
+      "systems": ["Salesforce Service Cloud", "ERP Order API"],
+      "constraints": ["Zero downtime phased cutover"],
+      "requirements": ["Business-hours and holiday routing with overflow callback"],
+      "compliance": ["SOC 2"],
+      "priority": "high"
+    },
+    "expected": {
+      "status": "draft",
+      "min_sources": 3,
+      "min_recommendations": 4,
+      "min_checklist": 9,
+      "required_source_prefixes": ["cxone-omnichannel-routing", "cxone-crm-integration"],
+      "required_checklist_ids": ["CHK-VOX-01", "CHK-CUT-01"],
+      "required_nodes": [
+        "guardrail_check",
+        "requirement_analyst",
+        "knowledge_retriever",
+        "mcp_tool_executor",
+        "solution_drafter",
+        "quality_validator"
+      ],
+      "human_approval_required": true
+    }
+  },
+  {
+    "id": "ACC-02",
+    "title": "Healthcare HIPAA Omnichannel & Virtual Agent",
+    "category": "compliance",
+    "input": {
+      "business_context": "Regional hospital network deploying voice, web chat, and SMS patient scheduling with an AI virtual agent and nurse triage warm handoff under HIPAA.",
+      "goals": [
+        "Automate appointment reminders with grounded virtual agent",
+        "Protect PHI with redaction, BAA verification, and audit logging"
+      ],
+      "channels": ["voice", "chat", "sms"],
+      "systems": ["EHR Scheduling API", "ServiceNow", "Enterprise SSO"],
+      "constraints": ["Strict HIPAA compliance; no unredacted PHI in logs"],
+      "requirements": ["Confidence thresholds and warm transfer carrying conversation summary"],
+      "compliance": ["HIPAA", "SOC 2"],
+      "priority": "critical"
+    },
+    "expected": {
+      "status": "draft",
+      "data_classification": "regulated",
+      "required_source_prefixes": ["cxone-security-privacy", "cxone-ai-bot-containment"],
+      "required_checklist_ids": ["CHK-HIP-01", "CHK-DIG-01"],
+      "min_recommendations": 5,
+      "human_approval_required": true
+    }
+  },
+  {
+    "id": "ACC-03",
+    "title": "Financial Services PCI-DSS Multi-Turn Refinement",
+    "category": "multi_turn",
+    "input": {
+      "business_context": "Retail bank handling inbound voice and email card servicing, fraud disputes, and bill payments under PCI-DSS and GDPR.",
+      "goals": ["Isolate payment capture so cardholder data never enters recordings"],
+      "channels": ["voice", "email"],
+      "systems": ["Payment Gateway", "Zendesk", "Okta SSO"],
+      "compliance": ["PCI-DSS", "GDPR"],
+      "priority": "critical"
+    },
+    "follow_up_message": "Also add web chat support with virtual agent FAQ containment and ServiceNow escalation tickets, keeping PCI-DSS masking enabled.",
+    "expected": {
+      "turn_1_status": "draft",
+      "turn_2_channels": ["voice", "email", "chat"],
+      "turn_2_must_contain_systems": ["Payment Gateway", "Zendesk", "Okta SSO", "ServiceNow"],
+      "turn_2_must_not_contain_systems": ["Enterprise SSO"],
+      "turn_2_compliance": ["PCI-DSS", "GDPR"],
+      "required_checklist_ids": ["CHK-PCI-01", "CHK-GDP-01", "CHK-DIG-01"],
+      "expected_message_count": 4
+    }
+  },
+  {
+    "id": "ACC-04",
+    "title": "Underspecified Brief Triggers Clarification Loop",
+    "category": "conditional_routing",
+    "input": {
+      "business_context": "We want to improve our customer support center with AI soon.",
+      "goals": ["Improve customer support"]
+    },
+    "follow_up_message": "Voice and web chat channels integrated with Salesforce CRM to reduce transfers.",
+    "expected": {
+      "turn_1_status": "needs_clarification",
+      "turn_1_nodes_include": ["clarification_node"],
+      "turn_1_nodes_exclude": ["solution_drafter"],
+      "turn_2_status": "draft",
+      "turn_2_min_recommendations": 3
+    }
+  },
+  {
+    "id": "ACC-05",
+    "title": "Human Review Gate Enforces Single Decision",
+    "category": "governance",
+    "decision": {
+      "decision": "approved",
+      "reviewer": "qa.architect@example.test",
+      "comment": "Acceptance test sign-off for sandbox design scoping."
+    },
+    "expected": {
+      "first_decision_status": 200,
+      "resulting_status": "approved",
+      "second_decision_status": 409,
+      "second_decision_error_code": "INVALID_PROPOSAL_STATE"
+    }
+  }
+]

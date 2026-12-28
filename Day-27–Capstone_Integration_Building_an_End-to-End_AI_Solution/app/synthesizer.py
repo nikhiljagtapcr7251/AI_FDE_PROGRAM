@@ -157,12 +157,16 @@ def extract_structured_requirements(
             extracted_flag = True
     channels = _dedupe_preserve([c.lower() for c in channels])
 
-    # Merge systems
+    # Merge systems (DEF-06 fix: avoid duplicating generic "Enterprise SSO" when a specific SSO exists)
     systems = list(prev.get("systems", []))
     if explicit:
         systems.extend(explicit.systems)
     for sys_name, kws in _SYSTEM_KEYWORDS.items():
         if any(k in corpus for k in kws):
+            if sys_name == "Enterprise SSO" and any(
+                "sso" in existing.casefold() for existing in systems
+            ):
+                continue
             systems.append(sys_name)
     systems = _dedupe_preserve(systems)
 

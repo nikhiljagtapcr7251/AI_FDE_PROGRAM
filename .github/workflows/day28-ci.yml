@@ -1,0 +1,65 @@
+name: Day 28 - End-to-End Validation CI
+
+on:
+  pull_request:
+    paths:
+      - "Day-28–End-to-End_Validation_Testing_and_QA_for_AI_Applications/**"
+      - "Day-27–Capstone_Integration_Building_an_End-to-End_AI_Solution/**"
+      - ".github/workflows/day28-ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "Day-28–End-to-End_Validation_Testing_and_QA_for_AI_Applications/**"
+      - "Day-27–Capstone_Integration_Building_an_End-to-End_AI_Solution/**"
+      - ".github/workflows/day28-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: day28-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: Day-28–End-to-End_Validation_Testing_and_QA_for_AI_Applications
+
+jobs:
+  validate:
+    name: QA validation, security probe, and regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            Day-27–Capstone_Integration_Building_an_End-to-End_AI_Solution/requirements.txt
+            Day-28–End-to-End_Validation_Testing_and_QA_for_AI_Applications/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Run Ruff lint
+        run: ruff check tests scripts
+
+      - name: Check Ruff formatting
+        run: ruff format --check tests scripts
+
+      - name: Run Day-28 QA validation suite
+        run: pytest -v
+
+      - name: Run defect & security probe
+        run: python scripts/run_defect_probe.py probe_ci.json
+
+      - name: Run Day-27 regression suite
+        working-directory: Day-27–Capstone_Integration_Building_an_End-to-End_AI_Solution
+        run: pytest -v

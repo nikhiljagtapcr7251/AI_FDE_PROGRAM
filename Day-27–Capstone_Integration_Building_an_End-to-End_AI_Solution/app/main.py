@@ -20,6 +20,7 @@ from fastapi import (
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
 
 from app.config import Settings, get_settings
 from app.errors import (
@@ -345,35 +346,73 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             payload.session_id,
             default_title=payload.business_context[:56],
         )
+        # DEF-01 & DEF-02 fix: inspect & redact business_context AND all list fields.
+        all_flags: list[str] = []
+        redacted_updates: dict[str, Any] = {}
         safety = inspect_input_safety(
             payload.business_context,
             max_chars=app.state.settings.max_input_chars,
         )
-        warnings: list[str] = []
         if not safety.allowed:
             app.state.store.record_audit(
                 trace_id=trace_id,
                 session_id=session.session_id,
                 action="requirement_intake",
                 status="blocked",
-                details={"flags": safety.flags},
+                details={"flags": safety.flags, "field": "business_context"},
             )
             raise CapstoneError(
                 safety.reason,
                 error_code="GUARDRAIL_BLOCKED",
                 status_code=400,
                 recoverable=True,
-                details={"flags": safety.flags},
+                details={"flags": safety.flags, "field": "business_context"},
             )
-        if safety.flags:
-            warnings.append(f"Input safety flags applied: {', '.join(safety.flags)}")
+        all_flags.extend(safety.flags)
+        redacted_updates["business_context"] = safety.redacted_text
+
+        for field_name in (
+            "goals",
+            "channels",
+            "systems",
+            "constraints",
+            "requirements",
+            "compliance",
+        ):
+            clean_values: list[str] = []
+            for item in getattr(payload, field_name):
+                check = inspect_input_safety(
+                    item, max_chars=app.state.settings.max_input_chars
+                )
+                if not check.allowed:
+                    app.state.store.record_audit(
+                        trace_id=trace_id,
+                        session_id=session.session_id,
+                        action="requirement_intake",
+                        status="blocked",
+                        details={"flags": check.flags, "field": field_name},
+                    )
+                    raise CapstoneError(
+                        check.reason,
+                        error_code="GUARDRAIL_BLOCKED",
+                        status_code=400,
+                        recoverable=True,
+                        details={"flags": check.flags, "field": field_name},
+                    )
+                all_flags.extend(check.flags)
+                clean_values.append(check.redacted_text)
+            redacted_updates[field_name] = clean_values
+
+        warnings: list[str] = []
+        dedup_flags = list(dict.fromkeys(all_flags))
+        if dedup_flags:
+            warnings.append(f"Input safety flags applied: {', '.join(dedup_flags)}")
 
         prev = app.state.store.get_session_detail(session.session_id)
+        sanitized_payload = payload.model_copy(update=redacted_updates)
         structured, extracted = extract_structured_requirements(
             safety.redacted_text,
-            explicit=payload.model_copy(
-                update={"business_context": safety.redacted_text}
-            ),
+            explicit=sanitized_payload,
             previous=prev.accumulated_requirements if prev else {},
         )
         app.state.store.update_session_context(
@@ -469,16 +508,53 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 status_code=400,
             ) from exc
 
+        # DEF-05 fix: screen uploaded content for indirect prompt injection.
+        content_safety = inspect_input_safety(text[:20000], max_chars=20000)
+        if not content_safety.allowed:
+            app.state.store.record_audit(
+                trace_id=request.state.trace_id,
+                session_id=None,
+                action="document_upload_blocked",
+                status="blocked",
+                details={"source_id": source_id.strip(), "flags": content_safety.flags},
+            )
+            raise CapstoneError(
+                f"Uploaded document rejected by security guardrails: {content_safety.reason}",
+                error_code="GUARDRAIL_BLOCKED",
+                status_code=400,
+                recoverable=True,
+                details={"flags": content_safety.flags},
+            )
+
         channel_list = [c.strip().lower() for c in channels.split(",") if c.strip()]
-        req = DocumentCreateRequest(
-            source_id=source_id.strip(),
-            title=title.strip(),
-            category=category.strip(),
-            channels=channel_list,
-            version=version.strip(),
-            trusted=True,
-            content=text[:20000],
-        )
+        # DEF-03 fix: convert Pydantic ValidationError into uniform 422 VALIDATION_ERROR.
+        try:
+            req = DocumentCreateRequest(
+                source_id=source_id.strip(),
+                title=title.strip(),
+                category=category.strip(),
+                channels=channel_list,
+                version=version.strip(),
+                trusted=True,
+                content=content_safety.redacted_text,
+            )
+        except ValidationError as exc:
+            raise CapstoneError(
+                "Upload metadata failed schema validation.",
+                error_code="VALIDATION_ERROR",
+                status_code=getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422),
+                recoverable=True,
+                details={
+                    "errors": [
+                        {
+                            "loc": list(err.get("loc", ())),
+                            "msg": err.get("msg", "Invalid value"),
+                            "type": err.get("type", "validation_error"),
+                        }
+                        for err in exc.errors()
+                    ]
+                },
+            ) from exc
         record = app.state.rag.add_document(req)
         app.state.store.record_audit(
             trace_id=request.state.trace_id,

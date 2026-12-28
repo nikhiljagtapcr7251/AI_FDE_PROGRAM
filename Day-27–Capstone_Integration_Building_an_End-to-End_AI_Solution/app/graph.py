@@ -186,17 +186,64 @@ class CapstoneOrchestrator:
         started = time.perf_counter()
         raw_text = state.get("raw_message", "")
         result = inspect_input_safety(raw_text, max_chars=self.settings.max_input_chars)
+        all_flags = list(result.flags)
+        sanitized_intake = state.get("explicit_intake")
+
+        # DEF-01 & DEF-02 fix: inspect and redact every field inside explicit_intake too.
+        if result.allowed and sanitized_intake:
+            sanitized_copy = dict(sanitized_intake)
+            ctx_val = str(sanitized_copy.get("business_context", ""))
+            if ctx_val:
+                ctx_check = inspect_input_safety(
+                    ctx_val, max_chars=self.settings.max_input_chars
+                )
+                if not ctx_check.allowed:
+                    result = ctx_check
+                    all_flags.extend(ctx_check.flags)
+                else:
+                    sanitized_copy["business_context"] = ctx_check.redacted_text
+                    all_flags.extend(ctx_check.flags)
+
+            for field in (
+                "goals",
+                "channels",
+                "systems",
+                "constraints",
+                "requirements",
+                "compliance",
+            ):
+                if not result.allowed:
+                    break
+                items = list(sanitized_copy.get(field) or [])
+                clean_items: list[str] = []
+                for item in items:
+                    item_check = inspect_input_safety(
+                        str(item), max_chars=self.settings.max_input_chars
+                    )
+                    if not item_check.allowed:
+                        result = item_check
+                        all_flags.extend(item_check.flags)
+                        break
+                    clean_items.append(item_check.redacted_text)
+                    all_flags.extend(item_check.flags)
+                sanitized_copy[field] = clean_items
+
+            if result.allowed:
+                sanitized_intake = sanitized_copy
+
+        dedup_flags = list(dict.fromkeys(all_flags))
         status: Literal["ok", "blocked"] = "ok" if result.allowed else "blocked"
         summary = (
-            f"Passed safety check (flags={len(result.flags)})."
+            f"Passed safety check (flags={len(dedup_flags)})."
             if result.allowed
             else f"Blocked by guardrails: {result.reason}"
         )
         return {
             "guardrail_allowed": result.allowed,
             "guardrail_reason": result.reason,
-            "guardrail_flags": result.flags,
+            "guardrail_flags": dedup_flags,
             "sanitized_message": result.redacted_text,
+            "explicit_intake": sanitized_intake,
             "workflow_trace": _append_trace(
                 state, "guardrail_check", status, started, summary
             ),

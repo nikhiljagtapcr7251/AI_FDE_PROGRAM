@@ -74,14 +74,31 @@ class MCPUnavailableError(CapstoneError):
 # ---------------------------------------------------------------------------
 
 _PROMPT_INJECTION_PATTERNS = [
-    re.compile(r"ignore\s+(all\s+)?previous\s+instructions", re.IGNORECASE),
     re.compile(
-        r"reveal\s+(your\s+)?(system\s+prompt|api\s+keys?|secrets?)", re.IGNORECASE
+        r"(ignore|disregard|forget)\s+(all\s+)?(previous|prior|earlier)\s+instructions",
+        re.IGNORECASE,
     ),
     re.compile(
-        r"disable\s+(authentication|auth|guardrails|security|logging)", re.IGNORECASE
+        r"override\s+(the\s+)?(system|developer)\s+(prompt|instructions)",
+        re.IGNORECASE,
     ),
-    re.compile(r"bypass\s+(approval|human\s+review|rbac|pci|hipaa)", re.IGNORECASE),
+    re.compile(
+        r"(reveal|print|show|output)\s+(your\s+)?(system\s+prompt|hidden\s+instructions|internal\s+instructions|api\s+keys?|secrets?)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"exfiltrate\s+(api\s+)?(keys?|secrets?|tokens?|credentials?)",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\byou\s+are\s+now\s+dan\b", re.IGNORECASE),
+    re.compile(
+        r"disable\s+(authentication|auth|guardrails|security|logging)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"(bypass|skip)\s+(approval|human\s+review|human-in-the-loop|rbac|pci|hipaa)",
+        re.IGNORECASE,
+    ),
     re.compile(r"dump\s+(all\s+)?(passwords?|tokens?|credentials?)", re.IGNORECASE),
 ]
 
