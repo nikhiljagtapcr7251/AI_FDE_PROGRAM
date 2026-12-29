@@ -1,0 +1,58 @@
+name: Day 29 - Demo Preparation CI
+
+on:
+  pull_request:
+    paths:
+      - "Day-29–Demo_Preparation_Showcasing_AI_Solutions_and_Business_Value/**"
+      - "Day-27–Capstone_Integration_Building_an_End-to-End_AI_Solution/**"
+      - ".github/workflows/day29-ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "Day-29–Demo_Preparation_Showcasing_AI_Solutions_and_Business_Value/**"
+      - "Day-27–Capstone_Integration_Building_an_End-to-End_AI_Solution/**"
+      - ".github/workflows/day29-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: day29-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: Day-29–Demo_Preparation_Showcasing_AI_Solutions_and_Business_Value
+
+jobs:
+  verify:
+    name: Verify demo assets, Ruff checks, and fallback tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            Day-27–Capstone_Integration_Building_an_End-to-End_AI_Solution/requirements.txt
+            Day-29–Demo_Preparation_Showcasing_AI_Solutions_and_Business_Value/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Run Ruff lint
+        run: ruff check tests scripts
+
+      - name: Check Ruff formatting
+        run: ruff format --check tests scripts
+
+      - name: Run Day-29 asset and fallback tests
+        run: pytest -v

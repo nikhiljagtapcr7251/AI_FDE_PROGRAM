@@ -587,11 +587,15 @@ def _try_llm_summary(
         if settings.llm_provider == "ollama":
             import ollama
 
-            client = ollama.Client(host=settings.ollama_base_url, timeout=15.0)
+            client = ollama.Client(
+                host=settings.ollama_base_url,
+                timeout=settings.ollama_timeout_seconds,
+            )
             resp = client.chat(
                 model=settings.ollama_model,
                 messages=[{"role": "user", "content": prompt}],
-                options={"temperature": 0.1, "num_predict": 160},
+                think=False,
+                options={"temperature": 0.1, "num_predict": 220},
             )
             content = (resp.message.content or "").strip()
             return (content or default_summary), bool(content)

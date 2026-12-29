@@ -68,6 +68,9 @@ def _build_services(settings: Settings) -> dict[str, Any]:
         min_score=settings.rag_min_score,
         persist_dir=settings.chroma_persist_dir,
         embedding_model=settings.embedding_model,
+        ollama_base_url=settings.ollama_base_url,
+        ollama_embedding_model=settings.ollama_embedding_model,
+        ollama_timeout_seconds=settings.ollama_timeout_seconds,
     )
     mcp_client = MCPToolClient(
         settings.mcp_server_script,

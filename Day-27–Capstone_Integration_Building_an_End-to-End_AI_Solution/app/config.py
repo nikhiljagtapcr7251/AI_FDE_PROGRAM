@@ -40,6 +40,10 @@ class Settings:
     llm_provider: str = os.getenv("LLM_PROVIDER", "local").lower()
     ollama_base_url: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
     ollama_model: str = os.getenv("OLLAMA_MODEL", "gemma4:latest")
+    ollama_embedding_model: str = os.getenv(
+        "OLLAMA_EMBEDDING_MODEL", "embeddinggemma:latest"
+    )
+    ollama_timeout_seconds: float = float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "60.0"))
     groq_api_key: str = os.getenv("GROQ_API_KEY", "")
     groq_model: str = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")

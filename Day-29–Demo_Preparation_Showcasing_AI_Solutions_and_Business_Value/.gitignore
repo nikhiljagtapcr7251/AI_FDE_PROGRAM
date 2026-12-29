@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.env
+*.db
+*.db-wal
+*.db-shm
+data/vector_cache/
+data/ollama_vectors.json

@@ -102,16 +102,23 @@ class RAGPipeline:
         min_score: float = 0.08,
         persist_dir: Path | None = None,
         embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2",
+        ollama_base_url: str = "http://localhost:11434",
+        ollama_embedding_model: str = "embeddinggemma:latest",
+        ollama_timeout_seconds: float = 60.0,
     ) -> None:
         self.knowledge_base_path = knowledge_base_path
-        self.backend = backend if backend in {"local", "chroma"} else "local"
+        self.backend = backend if backend in {"local", "chroma", "ollama"} else "local"
         self.min_score = min_score
         self.persist_dir = persist_dir
         self.embedding_model = embedding_model
+        self.ollama_base_url = ollama_base_url
+        self.ollama_embedding_model = ollama_embedding_model
+        self.ollama_timeout_seconds = ollama_timeout_seconds
         self._lock = threading.RLock()
         self._documents: dict[str, DocumentRecord] = {}
         self._idf: dict[str, float] = {}
         self._doc_vectors: dict[str, dict[str, float]] = {}
+        self._dense_vectors: dict[str, list[float]] = {}
         self._chroma_store: Any = None
         self.load_initial_documents()
 
@@ -154,6 +161,61 @@ class RAGPipeline:
 
         if self.backend == "chroma":
             self._try_init_chroma()
+        elif self.backend == "ollama":
+            self._try_init_ollama_embeddings()
+
+    def _try_init_ollama_embeddings(self) -> None:
+        """Compute and persist dense embeddings via local Ollama (e.g. embeddinggemma)."""
+        try:
+            import ollama
+
+            cache_path: Path | None = None
+            cached: dict[str, dict[str, Any]] = {}
+            if self.persist_dir is not None:
+                self.persist_dir.mkdir(parents=True, exist_ok=True)
+                cache_path = self.persist_dir / "ollama_vectors.json"
+                if cache_path.exists():
+                    cached = json.loads(cache_path.read_text(encoding="utf-8"))
+
+            client = ollama.Client(
+                host=self.ollama_base_url, timeout=self.ollama_timeout_seconds
+            )
+            dense: dict[str, list[float]] = {}
+            to_embed_ids: list[str] = []
+            to_embed_texts: list[str] = []
+            to_embed_sigs: list[str] = []
+
+            for sid, doc in self._documents.items():
+                if not doc.trusted:
+                    continue
+                text = f"{doc.title}\n{doc.category}\n{' '.join(doc.channels)}\n{doc.content}"
+                sig = f"{self.ollama_embedding_model}:{doc.version}:{len(text)}"
+                entry = cached.get(sid)
+                if entry and entry.get("sig") == sig and entry.get("vec"):
+                    dense[sid] = [float(x) for x in entry["vec"]]
+                else:
+                    to_embed_ids.append(sid)
+                    to_embed_texts.append(text)
+                    to_embed_sigs.append(sig)
+
+            if to_embed_texts:
+                resp = client.embed(
+                    model=self.ollama_embedding_model, input=to_embed_texts
+                )
+                for sid, sig, vec in zip(
+                    to_embed_ids, to_embed_sigs, resp.embeddings, strict=True
+                ):
+                    norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+                    normalized = [float(v) / norm for v in vec]
+                    dense[sid] = normalized
+                    cached[sid] = {"sig": sig, "vec": normalized}
+                if cache_path is not None:
+                    cache_path.write_text(json.dumps(cached), encoding="utf-8")
+
+            self._dense_vectors = dense
+        except Exception:
+            self._dense_vectors = {}
+            self.backend = "local"
 
     def _try_init_chroma(self) -> None:
         """Attempt to initialize ChromaDB vector store; degrade cleanly to local TF-IDF."""
@@ -251,6 +313,55 @@ class RAGPipeline:
 
             channel_set = {c.casefold() for c in (channels or []) if c.strip()}
             excluded_untrusted = 0
+
+            # Optional Ollama dense semantic search when enabled & ready.
+            if self.backend == "ollama" and self._dense_vectors:
+                try:
+                    import ollama
+
+                    client = ollama.Client(
+                        host=self.ollama_base_url, timeout=self.ollama_timeout_seconds
+                    )
+                    q_resp = client.embed(
+                        model=self.ollama_embedding_model, input=[query]
+                    )
+                    q_raw = q_resp.embeddings[0]
+                    q_norm = math.sqrt(sum(v * v for v in q_raw)) or 1.0
+                    q_dense = [float(v) / q_norm for v in q_raw]
+                    q_toks_set = set(tokenize(query))
+
+                    dense_scored: list[SourceReference] = []
+                    for sid, doc in self._documents.items():
+                        if not doc.trusted and not include_untrusted:
+                            excluded_untrusted += 1
+                            continue
+                        d_vec = self._dense_vectors.get(sid)
+                        if not d_vec or len(d_vec) != len(q_dense):
+                            continue
+                        sim = sum(a * b for a, b in zip(q_dense, d_vec, strict=False))
+                        doc_channels = {c.casefold() for c in doc.channels}
+                        boost = 0.0
+                        if channel_set and doc_channels:
+                            boost = min(
+                                0.08, 0.03 * len(channel_set.intersection(doc_channels))
+                            )
+                        final_score = max(0.0, min(1.0, sim + boost))
+                        if sim >= max(0.25, self.min_score):
+                            dense_scored.append(
+                                SourceReference(
+                                    source_id=doc.source_id,
+                                    title=doc.title,
+                                    category=doc.category,
+                                    version=doc.version,
+                                    score=round(final_score, 4),
+                                    excerpt=self._best_excerpt(doc.content, q_toks_set),
+                                )
+                            )
+                    dense_scored.sort(key=lambda s: (-s.score, s.source_id))
+                    return dense_scored[:top_k], excluded_untrusted
+                except Exception:
+                    # Gracefully fall through to local TF-IDF retrieval.
+                    pass
 
             # Optional ChromaDB dense search when explicitly enabled & loaded.
             if self.backend == "chroma" and self._chroma_store is not None:

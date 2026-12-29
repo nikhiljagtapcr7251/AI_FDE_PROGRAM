@@ -1,0 +1,346 @@
+{
+  "executed_at": "2026-12-29T05:14:33.453200+00:00",
+  "live_stack": {
+    "rag_backend": "ollama",
+    "embedding_model": "embeddinggemma:latest",
+    "vector_docs_embedded": 10,
+    "vector_dim": 768,
+    "llm_provider": "ollama",
+    "llm_model": "gemma4:latest",
+    "mcp_server_status": "available",
+    "mcp_tools": [
+      "search_cxone_docs",
+      "get_document_by_id",
+      "get_implementation_checklist",
+      "validate_integration_boundary"
+    ]
+  },
+  "init_latency_ms": 6454.2,
+  "latency_summary_ms": {
+    "p50": 20392.18,
+    "p95": 49647.39,
+    "max": 49647.39,
+    "per_node": {
+      "clarification_node": {
+        "calls": 1,
+        "avg_ms": 0.53,
+        "p95_ms": 0.53,
+        "max_ms": 0.53
+      },
+      "guardrail_check": {
+        "calls": 4,
+        "avg_ms": 0.3,
+        "p95_ms": 0.46,
+        "max_ms": 0.46
+      },
+      "knowledge_retriever": {
+        "calls": 3,
+        "avg_ms": 672.83,
+        "p95_ms": 773.51,
+        "max_ms": 773.51
+      },
+      "mcp_tool_executor": {
+        "calls": 3,
+        "avg_ms": 4789.36,
+        "p95_ms": 5845.35,
+        "max_ms": 5845.35
+      },
+      "quality_validator": {
+        "calls": 3,
+        "avg_ms": 0.09,
+        "p95_ms": 0.23,
+        "max_ms": 0.23
+      },
+      "requirement_analyst": {
+        "calls": 4,
+        "avg_ms": 1.04,
+        "p95_ms": 1.56,
+        "max_ms": 1.56
+      },
+      "solution_drafter": {
+        "calls": 3,
+        "avg_ms": 23699.61,
+        "p95_ms": 45095.6,
+        "max_ms": 45095.6
+      }
+    }
+  },
+  "sqlite_persistence": {
+    "db_path": "Day-29\u2013Demo_Preparation_Showcasing_AI_Solutions_and_Business_Value\\data\\demo_live.db",
+    "db_size_bytes": 155648,
+    "sessions": 6,
+    "messages": 14,
+    "proposals": 7,
+    "audit_logs": 8
+  },
+  "scenarios": [
+    {
+      "scenario_id": "retail-voice-crm",
+      "status": "draft",
+      "llm_mode": "ollama:enhanced",
+      "fallback_used": false,
+      "elapsed_ms": 49647.39,
+      "summary_preview": "This CXone implementation design addresses the national retail support center's need to manage 45,000 monthly calls across voice and SMS channels, aiming to reduce transfers and AHT by integrating with Salesforce Service Cloud and deploying virtual agents. The design incorporates",
+      "sources": [
+        {
+          "source_id": "cxone-omnichannel-routing-v1",
+          "score": 0.5896
+        },
+        {
+          "source_id": "cxone-crm-integration-v1",
+          "score": 0.5518
+        },
+        {
+          "source_id": "cxone-ai-bot-containment-v1",
+          "score": 0.5457
+        },
+        {
+          "source_id": "cxone-wfm-qm-analytics-v1",
+          "score": 0.5373
+        }
+      ],
+      "checklist_items": 11,
+      "mcp_statuses": {
+        "get_implementation_checklist": "ok",
+        "validate_integration_boundary": "ok",
+        "search_cxone_docs": "ok"
+      },
+      "workflow_trace": [
+        {
+          "node": "guardrail_check",
+          "status": "ok",
+          "duration_ms": 0.25,
+          "summary": "Passed safety check (flags=0)."
+        },
+        {
+          "node": "requirement_analyst",
+          "status": "ok",
+          "duration_ms": 0.65,
+          "summary": "Channels=['voice', 'sms'], Systems=2, Compliance=['SOC 2'], needs_clarification=False."
+        },
+        {
+          "node": "knowledge_retriever",
+          "status": "ok",
+          "duration_ms": 495.92,
+          "summary": "Retrieved 4 trusted source(s); filtered out 1 untrusted document(s)."
+        },
+        {
+          "node": "mcp_tool_executor",
+          "status": "ok",
+          "duration_ms": 3902.62,
+          "summary": "Executed 3 MCP tool(s) (ok=3, fallback=0, denied=0)."
+        },
+        {
+          "node": "solution_drafter",
+          "status": "ok",
+          "duration_ms": 45095.6,
+          "summary": "Drafted 7 recommendation(s), 11 checklist item(s), mode=ollama:enhanced."
+        },
+        {
+          "node": "quality_validator",
+          "status": "ok",
+          "duration_ms": 0.23,
+          "summary": "Recorded 1 validation finding(s)."
+        }
+      ],
+      "human_decision": "approved"
+    },
+    {
+      "scenario_id": "healthcare-hipaa-omnichannel",
+      "status": "draft",
+      "llm_mode": "ollama:enhanced",
+      "fallback_used": false,
+      "elapsed_ms": 20392.18,
+      "summary_preview": "This design implements omnichannel patient access (voice, chat, SMS) for a regional hospital network, integrating with EHR, ServiceNow, and ERP while adhering to HIPAA and SOC 2 compliance. All tenant changes require human approval, and the architecture incorporates security meas",
+      "sources": [
+        {
+          "source_id": "cxone-security-privacy-v1",
+          "score": 0.6934
+        },
+        {
+          "source_id": "cxone-ai-bot-containment-v1",
+          "score": 0.6607
+        },
+        {
+          "source_id": "cxone-tenant-governance-v1",
+          "score": 0.5868
+        },
+        {
+          "source_id": "cxone-resilience-observability-v1",
+          "score": 0.5845
+        }
+      ],
+      "checklist_items": 12,
+      "mcp_statuses": {
+        "get_implementation_checklist": "ok",
+        "validate_integration_boundary": "ok",
+        "search_cxone_docs": "ok"
+      },
+      "workflow_trace": [
+        {
+          "node": "guardrail_check",
+          "status": "ok",
+          "duration_ms": 0.41,
+          "summary": "Passed safety check (flags=0)."
+        },
+        {
+          "node": "requirement_analyst",
+          "status": "ok",
+          "duration_ms": 0.59,
+          "summary": "Channels=['voice', 'chat', 'sms'], Systems=4, Compliance=['HIPAA', 'SOC 2'], needs_clarification=False."
+        },
+        {
+          "node": "knowledge_retriever",
+          "status": "ok",
+          "duration_ms": 773.51,
+          "summary": "Retrieved 4 trusted source(s); filtered out 1 untrusted document(s)."
+        },
+        {
+          "node": "mcp_tool_executor",
+          "status": "ok",
+          "duration_ms": 5845.35,
+          "summary": "Executed 3 MCP tool(s) (ok=3, fallback=0, denied=0)."
+        },
+        {
+          "node": "solution_drafter",
+          "status": "ok",
+          "duration_ms": 13668.26,
+          "summary": "Drafted 7 recommendation(s), 12 checklist item(s), mode=ollama:enhanced."
+        },
+        {
+          "node": "quality_validator",
+          "status": "ok",
+          "duration_ms": 0.03,
+          "summary": "Recorded 1 validation finding(s)."
+        }
+      ]
+    },
+    {
+      "scenario_id": "finserv-pci-multiturn",
+      "status": "draft",
+      "llm_mode": "ollama:enhanced",
+      "fallback_used": false,
+      "elapsed_ms": 17825.59,
+      "summary_preview": "This design drafts the CXone implementation for a retail banking contact center, ensuring secure inbound voice and email handling for card servicing and dispute intake while meeting PCI-DSS and GDPR compliance. The design incorporates robust routing, dependency resilience, and ne",
+      "sources": [
+        {
+          "source_id": "cxone-security-privacy-v1",
+          "score": 0.7056
+        },
+        {
+          "source_id": "cxone-resilience-observability-v1",
+          "score": 0.6132
+        },
+        {
+          "source_id": "cxone-tenant-governance-v1",
+          "score": 0.5649
+        },
+        {
+          "source_id": "cxone-omnichannel-routing-v1",
+          "score": 0.5647
+        }
+      ],
+      "checklist_items": 12,
+      "mcp_statuses": {
+        "get_implementation_checklist": "ok",
+        "validate_integration_boundary": "ok",
+        "search_cxone_docs": "ok"
+      },
+      "workflow_trace": [
+        {
+          "node": "guardrail_check",
+          "status": "ok",
+          "duration_ms": 0.46,
+          "summary": "Passed safety check (flags=0)."
+        },
+        {
+          "node": "requirement_analyst",
+          "status": "ok",
+          "duration_ms": 1.38,
+          "summary": "Channels=['voice', 'email'], Systems=3, Compliance=['PCI-DSS', 'GDPR'], needs_clarification=False."
+        },
+        {
+          "node": "knowledge_retriever",
+          "status": "ok",
+          "duration_ms": 749.06,
+          "summary": "Retrieved 4 trusted source(s); filtered out 1 untrusted document(s)."
+        },
+        {
+          "node": "mcp_tool_executor",
+          "status": "ok",
+          "duration_ms": 4620.12,
+          "summary": "Executed 3 MCP tool(s) (ok=3, fallback=0, denied=0)."
+        },
+        {
+          "node": "solution_drafter",
+          "status": "ok",
+          "duration_ms": 12334.96,
+          "summary": "Drafted 7 recommendation(s), 12 checklist item(s), mode=ollama:enhanced."
+        },
+        {
+          "node": "quality_validator",
+          "status": "ok",
+          "duration_ms": 0.02,
+          "summary": "Recorded 1 validation finding(s)."
+        }
+      ],
+      "turn_2": {
+        "elapsed_ms": 21137.52,
+        "status": "draft",
+        "llm_mode": "ollama:enhanced",
+        "channels": [
+          "voice",
+          "email",
+          "chat"
+        ],
+        "systems": [
+          "Payment Gateway",
+          "Zendesk",
+          "Okta SSO",
+          "ServiceNow"
+        ]
+      }
+    },
+    {
+      "scenario_id": "clarification-vague-brief",
+      "status": "needs_clarification",
+      "llm_mode": "local",
+      "fallback_used": false,
+      "elapsed_ms": 120.27,
+      "summary_preview": "Your brief needs a bit more context before generating a grounded CXone design draft. Reply in this same session to refine the requirements.",
+      "sources": [],
+      "checklist_items": 0,
+      "mcp_statuses": {},
+      "workflow_trace": [
+        {
+          "node": "guardrail_check",
+          "status": "ok",
+          "duration_ms": 0.08,
+          "summary": "Passed safety check (flags=0)."
+        },
+        {
+          "node": "requirement_analyst",
+          "status": "ok",
+          "duration_ms": 1.56,
+          "summary": "Channels=['unspecified'], Systems=0, Compliance=['baseline'], needs_clarification=True."
+        },
+        {
+          "node": "clarification_node",
+          "status": "ok",
+          "duration_ms": 0.53,
+          "summary": "Requested 2 clarifying detail(s)."
+        }
+      ]
+    }
+  ],
+  "guardrail_check": {
+    "elapsed_ms": 270.9,
+    "status": "blocked"
+  },
+  "mcp_outage_check": {
+    "elapsed_ms": 12681.43,
+    "status": "degraded",
+    "fallback_used": true,
+    "checklist_items": 3
+  }
+}
