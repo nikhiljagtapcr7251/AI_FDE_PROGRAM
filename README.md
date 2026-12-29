@@ -77,7 +77,7 @@ links to jump directly to a topic.
 | 18 | [Integrated multi-agent workflows](<Day-18%E2%80%93Agent_Orchestration-Building_Integrated_Multi-Agent_Workflows/>) | Compose agents and tools into a coordinated workflow. |
 | 19 | [Tracing and observability](<Day-19%E2%80%93Tracing_Observability-Monitoring_and_Debugging_AI_Agents/>) | Inspect runs, trace behavior, and debug agent applications. |
 
-### Phase 4: Evaluation, safety, reliability, CI, and delivery (Days 20–28)
+### Phase 4: Evaluation, safety, reliability, CI, and delivery (Days 20–30)
 
 | Day | Topic | What you practice |
 | --- | --- | --- |
@@ -90,6 +90,8 @@ links to jump directly to a topic.
 | 26 | [System design for enterprise AI](<Day-26%E2%80%93System_Design-Architecting_%20Enterprise-Ready_AI_Solutions/>) | Design a CXone implementation assistant with HLD/LLD, human approval, threat model, cost/latency analysis, and project-specific GitHub Actions validation. |
 | 27 | [Capstone integration](<Day-27%E2%80%93Capstone_Integration_Building_an_End-to-End_AI_Solution/>) | Build an end-to-end CXone implementation assistant integrating FastAPI, trust-aware RAG, stateful LangGraph orchestration, stdio MCP tools, SQLite sessions, Web UI, guardrails, fallbacks, tests, and GitHub Actions CI. |
 | 28 | [End-to-end validation and QA](<Day-28%E2%80%93End-to-End_Validation_Testing_and_QA_for_AI_Applications/>) | Validate the capstone across acceptance, functional, negative, security, AI response quality, and regression suites; log and fix 6 real defects and document release readiness. |
+| 29 | [Demo preparation and business value](<Day-29%E2%80%93Demo_Preparation_Showcasing_AI_Solutions_and_Business_Value/>) | Prepare an 8–10 minute live capstone demo using real local Ollama (`gemma4:latest` + `embeddinggemma:latest`), persistent SQLite DB, stdio MCP, interactive 12-slide deck, real latency benchmarks, and business value narrative. |
+| 30 | [Final capstone: Enterprise CXone AI Assistant](<Day-30%E2%80%93Final_Capstone_Enterprise_CXone_AI_Assistant/>) | Standalone single-project culmination unifying every concept from Days 1–29: FastAPI, optional API-key auth, Ollama LLM & 768-dim dense RAG, golden eval suite, LangGraph, stdio MCP, circuit breaker, observability metrics, guardrails, Docker, CI, Web UI, and step-by-step local demo guide. |
 
 ## How this connects to today's applied-AI work
 
@@ -174,6 +176,8 @@ day may conflict with another day's stack.
 - [Day 26 system-design assistant](<Day-26%E2%80%93System_Design-Architecting_%20Enterprise-Ready_AI_Solutions/>) - architecture documents and an offline FastAPI POC, validated by the [Day-26 GitHub Actions workflow](<.github/workflows/day26-ci.yml>).
 - [Day 27 capstone integration](<Day-27%E2%80%93Capstone_Integration_Building_an_End-to-End_AI_Solution/>) - end-to-end CXone implementation assistant uniting FastAPI, trust-aware RAG, LangGraph, stdio MCP tools, SQLite sessions, Web UI, guardrails, fallbacks, and integration tests, validated by the [Day-27 GitHub Actions workflow](<.github/workflows/day27-ci.yml>).
 - [Day 28 end-to-end validation and QA](<Day-28%E2%80%93End-to-End_Validation_Testing_and_QA_for_AI_Applications/>) - acceptance, functional, negative, security, response-quality, and regression validation against Day 27, with defect log, before/after probe evidence, limitations, and [Day-28 GitHub Actions workflow](<.github/workflows/day28-ci.yml>).
+- [Day 29 demo preparation](<Day-29%E2%80%93Demo_Preparation_Showcasing_AI_Solutions_and_Business_Value/>) - live showcase package wired to local Ollama (`gemma4:latest` + `embeddinggemma:latest`), persistent SQLite DB, and stdio MCP, with interactive 12-slide deck, 8–10 min script, real latency metrics, and [Day-29 GitHub Actions workflow](<.github/workflows/day29-ci.yml>).
+- [Day 30 final capstone](<Day-30%E2%80%93Final_Capstone_Enterprise_CXone_AI_Assistant/>) - 100% standalone unified project combining Days 1–29 with optional API-key auth, live golden evaluation suite, circuit breaker, metrics dashboard, `OBS-02` fix, Docker Compose, slide deck, and [Day-30 GitHub Actions workflow](<.github/workflows/day30-ci.yml>).
 
 ## Reference documentation
 

@@ -1,0 +1,12 @@
+__pycache__
+*.pyc
+.venv
+.git
+.env
+*.db
+data/vector_cache
+data/chroma_db
+reports
+tests
+presentation
+docs

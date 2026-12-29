@@ -1,0 +1,21 @@
+services:
+  cxone-assistant:
+    build: .
+    container_name: day30-cxone-assistant
+    ports:
+      - "8030:8030"
+    environment:
+      APP_ENV: demo
+      CAPSTONE_DB_PATH: /app/data/cxone_day30.db
+      RAG_BACKEND: ${RAG_BACKEND:-local}
+      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:latest}
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-embeddinggemma:latest}
+      MCP_ENABLED: "true"
+      ENABLE_FAULT_INJECTION: "true"
+    volumes:
+      - ./data:/app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

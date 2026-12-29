@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 30 Final Capstone — Enterprise CXone AI Assistant</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #172033;
+      --border: #26324a;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: #0d1526;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    header .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .status-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+    .pill.ok { color: #86efac; border-color: #166534; background: #052e16; }
+    .pill.warn { color: #fde68a; border-color: #92400e; background: #451a03; }
+    .pill.err { color: #fca5a5; border-color: #991b1b; background: #450a0a; }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr 390px;
+      gap: 14px;
+      padding: 14px;
+      min-height: calc(100vh - 64px);
+    }
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    button {
+      background: var(--accent-strong);
+      color: #06131f;
+      font-weight: 600;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.9; }
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.approve { background: var(--ok); color: #052e16; }
+    button.reject { background: var(--err); color: #fff; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .list-item {
+      padding: 8px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .list-item.active { border-color: var(--accent); }
+    .list-item .meta { font-size: 0.72rem; color: var(--muted); }
+    .section {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .section h3 {
+      margin: 0 0 6px;
+      font-size: 0.83rem;
+      color: #f1f5f9;
+    }
+    .cite {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #0c4a6e;
+      color: #bae6fd;
+      margin: 2px 4px 0 0;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .trace-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      border-bottom: 1px solid var(--border);
+      padding: 5px 0;
+    }
+    .trace-row:last-child { border-bottom: none; }
+    .banner {
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+    }
+    .banner.warn { background: #451a03; border-color: #92400e; color: #fde68a; }
+    .banner.err { background: #450a0a; border-color: #991b1b; color: #fca5a5; }
+    .banner.ok { background: #052e16; border-color: #166534; color: #bbf7d0; }
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .tab { background: transparent; color: var(--muted); border: 1px solid transparent; padding: 5px 9px; font-size: 0.78rem; }
+    .tab.active { background: var(--panel-2); color: var(--accent); border-color: var(--border); }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .check-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.8rem; padding: 4px 0; }
+    .check-item input { width: auto; margin-top: 3px; }
+    a.doc-link { color: var(--accent); text-decoration: none; font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Enterprise CXone AI Assistant — Day 30 Final Capstone</h1>
+      <div class="sub">All 30 Days Unified: FastAPI • Ollama LLM &amp; Dense RAG • LangGraph • MCP • Eval • Guardrails • Circuit Breaker • SQLite • Docker • CI</div>
+    </div>
+    <div class="status-pills">
+      <span id="healthPill" class="pill">Checking API…</span>
+      <span id="mcpPill" class="pill">MCP: …</span>
+      <a class="doc-link" href="/docs" target="_blank">OpenAPI Docs ↗</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Rail: Sessions & Demo Scenarios -->
+    <section class="card">
+      <h2>
+        Sessions
+        <button class="secondary" style="padding:3px 8px;font-size:0.72rem" onclick="createNewSession()">+ New</button>
+      </h2>
+      <div id="sessionList" class="list"></div>
+
+      <h2 style="margin-top:6px">Sample Scenarios</h2>
+      <div id="scenarioList" class="list"></div>
+
+      <div class="section" style="margin-top:4px">
+        <h3>Fault Simulation (Step 8)</h3>
+        <label><input type="checkbox" id="simRag" style="width:auto" /> Simulate RAG outage</label>
+        <label><input type="checkbox" id="simMcp" style="width:auto" /> Simulate MCP outage</label>
+      </div>
+    </section>
+
+    <!-- Center: Intake Form, Multi-turn Chat & Solution Draft -->
+    <section class="card">
+      <h2>Requirement Intake & Solution Draft</h2>
+      <div id="statusBanner"></div>
+
+      <div>
+        <label for="contextInput">Business Context / Follow-up Message</label>
+        <textarea id="contextInput" placeholder="Describe your CXone implementation goals, channels, systems, and compliance needs…"></textarea>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="channelsInput">Channels (comma-separated)</label>
+          <input id="channelsInput" placeholder="voice, chat, sms, email" />
+        </div>
+        <div>
+          <label for="systemsInput">Systems (comma-separated)</label>
+          <input id="systemsInput" placeholder="Salesforce, ServiceNow, Okta SSO" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="complianceInput">Compliance Tags</label>
+          <input id="complianceInput" placeholder="PCI-DSS, HIPAA, GDPR, SOC 2" />
+        </div>
+        <div>
+          <label for="priorityInput">Priority</label>
+          <select id="priorityInput">
+            <option value="low">low</option>
+            <option value="medium" selected>medium</option>
+            <option value="high">high</option>
+            <option value="critical">critical</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button onclick="generateDraft()">Generate Structured Draft</button>
+        <button class="secondary" onclick="sendFollowUp()">Send Multi-Turn Follow-Up</button>
+        <button class="secondary" onclick="resetForm()">Clear</button>
+      </div>
+
+      <div id="draftContainer" class="muted" style="margin-top:6px">
+        Submit a requirement brief or pick a sample scenario on the left to run the end-to-end LangGraph + RAG + MCP pipeline.
+      </div>
+    </section>
+
+    <!-- Right Rail: Trace, MCP, Knowledge Base, Human Review -->
+    <section class="card">
+      <div class="tabs" style="flex-wrap:wrap">
+        <button class="tab active" data-tab="trace" onclick="switchTab('trace')">Trace & MCP</button>
+        <button class="tab" data-tab="history" onclick="switchTab('history')">History</button>
+        <button class="tab" data-tab="kb" onclick="switchTab('kb')">KB</button>
+        <button class="tab" data-tab="metrics" onclick="switchTab('metrics')">Metrics & Eval</button>
+        <button class="tab" data-tab="map" onclick="switchTab('map')">30-Day Map</button>
+      </div>
+
+      <div id="tab-trace">
+        <div class="section" style="margin-top:0">
+          <h3>Human Review Gate</h3>
+          <div id="reviewStatus" class="muted">No active proposal yet.</div>
+          <label for="reviewerInput" style="margin-top:6px">Reviewer Email / ID</label>
+          <input id="reviewerInput" value="architect@example.test" />
+          <label for="commentInput" style="margin-top:6px">Review Comment</label>
+          <input id="commentInput" placeholder="Approved for sandbox design scoping" />
+          <div class="btn-row" style="margin-top:8px">
+            <button class="approve" onclick="submitDecision('approved')">Approve</button>
+            <button class="reject" onclick="submitDecision('rejected')">Reject</button>
+          </div>
+        </div>
+        <div class="section">
+          <h3>LangGraph Execution Trace</h3>
+          <div id="traceList" class="muted">Run a workflow to inspect node timings.</div>
+        </div>
+        <div class="section">
+          <h3>MCP Tool Calls</h3>
+          <div id="mcpList" class="muted">No MCP calls yet.</div>
+        </div>
+      </div>
+
+      <div id="tab-history" style="display:none">
+        <div id="chatHistory" class="list" style="max-height:480px"></div>
+      </div>
+
+      <div id="tab-kb" style="display:none">
+        <div class="section" style="margin-top:0">
+          <h3>Add Reference Document</h3>
+          <input id="docId" placeholder="source-id-v1" style="margin-bottom:6px" />
+          <input id="docTitle" placeholder="Document Title" style="margin-bottom:6px" />
+          <textarea id="docContent" placeholder="Reference content (min 20 chars)…" style="min-height:60px;margin-bottom:6px"></textarea>
+          <button onclick="addKbDoc()">Add Document</button>
+        </div>
+        <div class="section">
+          <h3>Upload File (.pdf, .txt, .md, .json)</h3>
+          <input id="uploadFile" type="file" accept=".pdf,.txt,.md,.json" style="margin-bottom:6px" />
+          <input id="uploadId" placeholder="upload-doc-v1" style="margin-bottom:6px" />
+          <input id="uploadTitle" placeholder="Upload Title" style="margin-bottom:6px" />
+          <button class="secondary" onclick="uploadKbFile()">Upload & Ingest</button>
+        </div>
+        <div id="kbList" class="list" style="max-height:260px;margin-top:8px"></div>
+      </div>
+
+      <div id="tab-metrics" style="display:none">
+        <div class="section" style="margin-top:0">
+          <h3>Live Observability &amp; Circuit Breaker</h3>
+          <div id="metricsBox" class="muted">Loading metrics…</div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="secondary" onclick="loadMetrics()">Refresh Metrics</button>
+            <button class="secondary" onclick="resetBreaker()">Reset MCP Breaker</button>
+          </div>
+        </div>
+        <div class="section">
+          <h3>RAGAS-Style Golden Evaluation</h3>
+          <button onclick="runEvalSuite()">Run Evaluation (5 Cases)</button>
+          <div id="evalBox" class="muted" style="margin-top:8px">Click to evaluate status accuracy, groundedness, source recall, checklist coverage &amp; safety.</div>
+        </div>
+      </div>
+
+      <div id="tab-map" style="display:none">
+        <div id="mapList" class="list" style="max-height:500px"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      sessionId: null,
+      proposal: null,
+      scenarios: [],
+    };
+
+    const splitCsv = (val) => val.split(",").map(s => s.trim()).filter(Boolean);
+    const faultHeader = () => {
+      const f = [];
+      if (document.getElementById("simRag").checked) f.push("retrieval");
+      if (document.getElementById("simMcp").checked) f.push("mcp");
+      return f.join(",");
+    };
+
+    function showBanner(type, message) {
+      const el = document.getElementById("statusBanner");
+      if (!message) { el.innerHTML = ""; return; }
+      el.innerHTML = `<div class="banner ${type}">${escapeHtml(message)}</div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      ["trace", "history", "kb", "metrics", "map"].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === name ? "block" : "none";
+      });
+      if (name === "kb") loadKnowledgeBase();
+      if (name === "history") loadSessionDetail();
+      if (name === "metrics") loadMetrics();
+      if (name === "map") loadCurriculumMap();
+    }
+
+    async function init() {
+      await Promise.all([loadHealth(), loadMcpTools(), loadSessions(), loadScenarios(), loadKnowledgeBase()]);
+    }
+
+    async function loadHealth() {
+      const pill = document.getElementById("healthPill");
+      try {
+        const res = await fetch("/api/v1/health");
+        const data = await res.json();
+        pill.textContent = `API OK • ${data.documents_loaded} docs • RAG: ${data.rag_backend}`;
+        pill.className = "pill ok";
+      } catch {
+        pill.textContent = "API Offline";
+        pill.className = "pill err";
+      }
+    }
+
+    async function loadMcpTools() {
+      const pill = document.getElementById("mcpPill");
+      try {
+        const res = await fetch("/api/v1/mcp/tools");
+        const data = await res.json();
+        pill.textContent = `MCP: ${data.server_status} (${data.tools.length} tools)`;
+        pill.className = data.server_status === "available" ? "pill ok" : "pill warn";
+      } catch {
+        pill.textContent = "MCP: unavailable";
+        pill.className = "pill warn";
+      }
+    }
+
+    async function loadSessions() {
+      const res = await fetch("/api/v1/sessions");
+      const data = await res.json();
+      const box = document.getElementById("sessionList");
+      if (!data.sessions.length) {
+        box.innerHTML = `<div class="muted">No sessions yet.</div>`;
+        return;
+      }
+      box.innerHTML = data.sessions.map(s => `
+        <div class="list-item ${s.session_id === state.sessionId ? "active" : ""}" onclick="selectSession('${escapeHtml(s.session_id)}')">
+          <div><strong>${escapeHtml(s.title)}</strong></div>
+          <div class="meta">${s.turn_count} turn(s) • ${escapeHtml(s.latest_status || "new")}</div>
+        </div>
+      `).join("");
+    }
+
+    async function createNewSession() {
+      const res = await fetch("/api/v1/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "New CXone Implementation" }),
+      });
+      const s = await res.json();
+      state.sessionId = s.session_id;
+      state.proposal = null;
+      showBanner("ok", `Created session ${s.session_id}`);
+      await loadSessions();
+      await loadSessionDetail();
+    }
+
+    async function selectSession(sid) {
+      state.sessionId = sid;
+      await loadSessions();
+      await loadSessionDetail();
+      const pRes = await fetch(`/api/v1/solutions?session_id=${encodeURIComponent(sid)}&limit=1`);
+      const list = await pRes.json();
+      if (list.length) {
+        state.proposal = list[0];
+        renderProposal(list[0]);
+      } else {
+        state.proposal = null;
+        document.getElementById("draftContainer").innerHTML = `<div class="muted">No draft generated for this session yet.</div>`;
+      }
+    }
+
+    async function loadSessionDetail() {
+      const el = document.getElementById("chatHistory");
+      if (!state.sessionId) {
+        el.innerHTML = `<div class="muted">Select or create a session to inspect messages.</div>`;
+        return;
+      }
+      const res = await fetch(`/api/v1/sessions/${encodeURIComponent(state.sessionId)}`);
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!d.messages.length) {
+        el.innerHTML = `<div class="muted">No messages yet.</div>`;
+        return;
+      }
+      el.innerHTML = d.messages.map(m => `
+        <div class="list-item">
+          <div class="meta"><strong>${escapeHtml(m.role.toUpperCase())}</strong> • ${escapeHtml(m.created_at)}</div>
+          <div>${escapeHtml(m.content)}</div>
+        </div>
+      `).join("");
+    }
+
+    async function loadScenarios() {
+      const res = await fetch("/api/v1/scenarios");
+      state.scenarios = await res.json();
+      const box = document.getElementById("scenarioList");
+      box.innerHTML = state.scenarios.map((sc, i) => `
+        <div class="list-item" onclick="applyScenario(${i})">
+          <div><strong>${escapeHtml(sc.title)}</strong></div>
+          <div class="meta">${escapeHtml(sc.description)}</div>
+        </div>
+      `).join("");
+    }
+
+    function applyScenario(idx) {
+      const sc = state.scenarios[idx];
+      if (!sc) return;
+      document.getElementById("contextInput").value = sc.business_context || "";
+      document.getElementById("channelsInput").value = (sc.channels || []).join(", ");
+      document.getElementById("systemsInput").value = (sc.systems || []).join(", ");
+      document.getElementById("complianceInput").value = (sc.compliance || []).join(", ");
+      document.getElementById("priorityInput").value = sc.priority || "medium";
+      showBanner("ok", `Loaded scenario: ${sc.title}`);
+    }
+
+    function resetForm() {
+      document.getElementById("contextInput").value = "";
+      document.getElementById("channelsInput").value = "";
+      document.getElementById("systemsInput").value = "";
+      document.getElementById("complianceInput").value = "";
+      document.getElementById("priorityInput").value = "medium";
+      showBanner("", "");
+    }
+
+    async function generateDraft() {
+      const context = document.getElementById("contextInput").value.trim();
+      if (context.length < 5) {
+        showBanner("err", "Please enter at least 5 characters in Business Context.");
+        return;
+      }
+      const payload = {
+        session_id: state.sessionId,
+        business_context: context,
+        channels: splitCsv(document.getElementById("channelsInput").value),
+        systems: splitCsv(document.getElementById("systemsInput").value),
+        compliance: splitCsv(document.getElementById("complianceInput").value),
+        priority: document.getElementById("priorityInput").value,
+      };
+      const headers = { "Content-Type": "application/json" };
+      const fh = faultHeader();
+      if (fh) headers["X-Demo-Fault"] = fh;
+
+      showBanner("", "Running LangGraph + RAG + MCP pipeline…");
+      const res = await fetch("/api/v1/solutions/generate", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showBanner("err", `${data.error_code}: ${data.message}`);
+        return;
+      }
+      state.sessionId = data.session_id;
+      state.proposal = data;
+      renderProposal(data);
+      await loadSessions();
+      await loadSessionDetail();
+    }
+
+    async function sendFollowUp() {
+      const msg = document.getElementById("contextInput").value.trim();
+      if (msg.length < 3) {
+        showBanner("err", "Enter a follow-up message (min 3 characters).");
+        return;
+      }
+      const headers = { "Content-Type": "application/json" };
+      const fh = faultHeader();
+      if (fh) headers["X-Demo-Fault"] = fh;
+
+      const res = await fetch("/api/v1/assistant/chat", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ session_id: state.sessionId, message: msg }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showBanner("err", `${data.error_code}: ${data.message}`);
+        return;
+      }
+      state.sessionId = data.session_id;
+      state.proposal = data;
+      renderProposal(data);
+      await loadSessions();
+      await loadSessionDetail();
+    }
+
+    function renderProposal(p) {
+      const bType = p.status === "blocked" ? "err" : (p.fallback_used || p.status === "needs_clarification" ? "warn" : "ok");
+      showBanner(bType, `Status: ${p.status.toUpperCase()} • Turn #${p.turn_number} • Trace: ${p.trace_id}${p.fallback_used ? " • Fallback Used" : ""}`);
+
+      const cites = (ids) => (ids || []).map(id => `<span class="cite">${escapeHtml(id)}</span>`).join("");
+
+      const recsHtml = (p.recommendations || []).map(r => `
+        <div class="section">
+          <h3>${escapeHtml(r.title)} <span class="pill">${escapeHtml(r.area)}</span></h3>
+          <div>${escapeHtml(r.recommendation)}</div>
+          <div class="muted" style="margin-top:4px">${escapeHtml(r.rationale)}</div>
+          <div style="margin-top:4px">${cites(r.source_ids)}</div>
+        </div>
+      `).join("");
+
+      const chkHtml = (p.checklist || []).map(c => `
+        <label class="check-item">
+          <input type="checkbox" />
+          <span><strong>${escapeHtml(c.id)}</strong> [${escapeHtml(c.phase)}] ${escapeHtml(c.task)} <span class="muted">(${escapeHtml(c.owner)})</span></span>
+        </label>
+      `).join("");
+
+      const srcHtml = (p.sources || []).map(s => `
+        <div style="font-size:0.78rem;padding:4px 0;border-bottom:1px solid var(--border)">
+          <span class="cite">${escapeHtml(s.source_id)} v${escapeHtml(s.version)}</span>
+          <strong>${escapeHtml(s.title)}</strong> <span class="muted">(score ${s.score})</span>
+        </div>
+      `).join("");
+
+      document.getElementById("draftContainer").innerHTML = `
+        <div class="section">
+          <h3>Executive Summary</h3>
+          <div>${escapeHtml(p.summary)}</div>
+          <div class="muted" style="margin-top:6px">
+            Channels: ${(p.structured_requirements.channels || []).join(", ") || "unspecified"} •
+            Systems: ${(p.structured_requirements.systems || []).join(", ") || "none"} •
+            Classification: <strong>${escapeHtml(p.structured_requirements.data_classification)}</strong>
+          </div>
+        </div>
+        ${p.open_questions?.length ? `<div class="section"><h3>Open Questions</h3><ul>${p.open_questions.map(q => `<li>${escapeHtml(q)}</li>`).join("")}</ul></div>` : ""}
+        ${recsHtml}
+        ${chkHtml ? `<div class="section"><h3>MCP Implementation Checklist</h3>${chkHtml}</div>` : ""}
+        ${srcHtml ? `<div class="section"><h3>RAG Citations (${p.sources.length})</h3>${srcHtml}</div>` : ""}
+        ${p.risks?.length ? `<div class="section"><h3>Risks</h3><ul>${p.risks.map(q => `<li>${escapeHtml(q)}</li>`).join("")}</ul></div>` : ""}
+      `;
+
+      document.getElementById("reviewStatus").innerHTML = p.decision
+        ? `<strong>${escapeHtml(p.decision.decision.toUpperCase())}</strong> by ${escapeHtml(p.decision.reviewer)}<div class="muted">${escapeHtml(p.decision.comment)}</div>`
+        : `Proposal <code>${escapeHtml(p.proposal_id)}</code> is <strong>${escapeHtml(p.status)}</strong>. Human approval required before any tenant change.`;
+
+      document.getElementById("traceList").innerHTML = (p.workflow_trace || []).map(t => `
+        <div class="trace-row">
+          <span><strong>${escapeHtml(t.node)}</strong> <span class="pill ${t.status === "ok" ? "ok" : (t.status === "blocked" ? "err" : "warn")}">${escapeHtml(t.status)}</span></span>
+          <span class="muted">${t.duration_ms} ms</span>
+        </div>
+      `).join("");
+
+      document.getElementById("mcpList").innerHTML = (p.mcp_tool_calls || []).length
+        ? p.mcp_tool_calls.map(m => `
+            <div class="trace-row">
+              <span><strong>${escapeHtml(m.tool_name)}</strong> <span class="pill ${m.status === "ok" ? "ok" : "warn"}">${escapeHtml(m.status)}</span></span>
+              <span class="muted">${m.duration_ms} ms</span>
+            </div>
+          `).join("")
+        : `<div class="muted">No MCP tools invoked on this path.</div>`;
+    }
+
+    async function submitDecision(decision) {
+      if (!state.proposal) {
+        showBanner("warn", "Generate a draft proposal before submitting a decision.");
+        return;
+      }
+      const res = await fetch(`/api/v1/solutions/${encodeURIComponent(state.proposal.proposal_id)}/decision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          decision,
+          reviewer: document.getElementById("reviewerInput").value.trim(),
+          comment: document.getElementById("commentInput").value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showBanner("err", `${data.error_code}: ${data.message}`);
+        return;
+      }
+      state.proposal = data;
+      renderProposal(data);
+      await loadSessions();
+    }
+
+    async function loadKnowledgeBase() {
+      const res = await fetch("/api/v1/documents");
+      const data = await res.json();
+      document.getElementById("kbList").innerHTML = data.documents.map(d => `
+        <div class="list-item">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${escapeHtml(d.source_id)}</strong>
+            <span class="pill ${d.trusted ? "ok" : "err"}">${d.trusted ? "trusted" : "untrusted"}</span>
+          </div>
+          <div class="meta">${escapeHtml(d.title)} (v${escapeHtml(d.version)})</div>
+          <button class="secondary" style="margin-top:6px;padding:3px 7px;font-size:0.7rem" onclick="deleteKbDoc('${escapeHtml(d.source_id)}')">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    async function addKbDoc() {
+      const res = await fetch("/api/v1/documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source_id: document.getElementById("docId").value.trim(),
+          title: document.getElementById("docTitle").value.trim(),
+          content: document.getElementById("docContent").value.trim(),
+          trusted: true,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        showBanner("err", `${err.error_code}: ${err.message}`);
+        return;
+      }
+      showBanner("ok", "Document added to RAG index.");
+      document.getElementById("docId").value = "";
+      document.getElementById("docTitle").value = "";
+      document.getElementById("docContent").value = "";
+      await Promise.all([loadKnowledgeBase(), loadHealth()]);
+    }
+
+    async function deleteKbDoc(sourceId) {
+      await fetch(`/api/v1/documents/${encodeURIComponent(sourceId)}`, { method: "DELETE" });
+      await Promise.all([loadKnowledgeBase(), loadHealth()]);
+    }
+
+    async function uploadKbFile() {
+      const f = document.getElementById("uploadFile").files[0];
+      if (!f) { showBanner("warn", "Choose a file first."); return; }
+      const fd = new FormData();
+      fd.append("file", f);
+      fd.append("source_id", document.getElementById("uploadId").value.trim());
+      fd.append("title", document.getElementById("uploadTitle").value.trim());
+      const res = await fetch("/api/v1/documents/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) { showBanner("err", `${data.error_code}: ${data.message}`); return; }
+      showBanner("ok", `Uploaded & indexed ${data.source_id}`);
+      await Promise.all([loadKnowledgeBase(), loadHealth()]);
+    }
+
+    async function loadMetrics() {
+      const res = await fetch("/api/v1/metrics");
+      const m = await res.json();
+      const cb = m.circuit_breaker;
+      const t = m.telemetry;
+      document.getElementById("metricsBox").innerHTML = `
+        <div class="trace-row"><span>Prompt / RAG / LLM</span><span>${escapeHtml(m.prompt_version)} • ${escapeHtml(m.rag_backend)} • ${escapeHtml(m.llm_provider)}</span></div>
+        <div class="trace-row"><span>Workflow Requests</span><span><strong>${t.requests_total}</strong> (fallbacks: ${t.fallback_count}, blocked: ${t.blocked_count})</span></div>
+        <div class="trace-row"><span>Latency P50 / P95</span><span>${t.workflow_latency_ms.p50} ms / ${t.workflow_latency_ms.p95} ms</span></div>
+        <div class="trace-row"><span>SQLite Sessions / Proposals</span><span>${m.db_counts.sessions} / ${m.db_counts.proposals}</span></div>
+        <div class="trace-row"><span>MCP Circuit Breaker</span><span class="pill ${cb.state === "closed" ? "ok" : "warn"}">${escapeHtml(cb.state.toUpperCase())} (fails: ${cb.consecutive_failures}/${cb.failure_threshold})</span></div>
+      `;
+    }
+
+    async function resetBreaker() {
+      await fetch("/api/v1/reliability/breaker/reset", { method: "POST" });
+      showBanner("ok", "MCP circuit breaker reset to CLOSED.");
+      await loadMetrics();
+    }
+
+    async function runEvalSuite() {
+      document.getElementById("evalBox").innerHTML = "Running golden evaluation suite…";
+      const res = await fetch("/api/v1/eval/run", { method: "POST" });
+      const ev = await res.json();
+      document.getElementById("evalBox").innerHTML = `
+        <div class="trace-row"><span>Pass Rate</span><span class="pill ${ev.pass_rate === 1 ? "ok" : "warn"}"><strong>${ev.passed_cases}/${ev.total_cases} (${Math.round(ev.pass_rate * 100)}%)</strong></span></div>
+        <div class="trace-row"><span>Avg Groundedness</span><span>${ev.avg_groundedness}</span></div>
+        <div class="trace-row"><span>Avg Source Recall</span><span>${ev.avg_source_recall}</span></div>
+        <div class="trace-row"><span>Avg Checklist Coverage</span><span>${ev.avg_checklist_coverage}</span></div>
+        <div class="trace-row"><span>Duration</span><span>${ev.duration_ms} ms</span></div>
+        <div style="margin-top:6px">${ev.cases.map(c => `<div class="trace-row"><span>${escapeHtml(c.id)}: ${escapeHtml(c.name)}</span><span class="pill ${c.passed ? "ok" : "err"}">${c.passed ? "PASS" : "FAIL"}</span></div>`).join("")}</div>
+      `;
+    }
+
+    async function loadCurriculumMap() {
+      const res = await fetch("/api/v1/curriculum-map");
+      const items = await res.json();
+      document.getElementById("mapList").innerHTML = items.map(it => `
+        <div class="list-item">
+          <div><strong>${escapeHtml(it.days)}</strong> — ${escapeHtml(it.topic)}</div>
+          <div class="meta">${escapeHtml(it.module)}</div>
+        </div>
+      `).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
